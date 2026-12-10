@@ -15,12 +15,13 @@ PICTURE: the plate itself, five wedges (veg, fruit, grains, protein, dairy) on a
 COLOUR and TYPE: white plates on a tomato band, food-group colours for wedges; Nunito, rounded and friendly.
 LAYOUT: one column for phones, plate first, meals as stacked cards, bottom tab bar; sheets slide up for adding food.
 */
-:root{color-scheme:light;--bg:#fffaf5;--card:#ffffff;--ink:#2b1d16;--soft:#76655b;--line:#efe3d8;--mat:#e2553a;--accent:#c2401f;--v:#3f9a4a;--f:#ef8a1c;--g:#c99a1e;--m:#8d4b9e;--d:#2f7fc1;--ok:#2e8540;--warn:#b86a00;--low:#c0392b;--tint:#fbefe6;--matInk:#fff;--btnInk:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17120f;--card:#231c18;--ink:#f6ece4;--soft:#b9a89c;--line:#3a2f29;--mat:#8f2f1d;--accent:#ff8a6a;--v:#6cc777;--f:#ffae54;--g:#e6bf4f;--m:#c58bd6;--d:#6fb3ee;--ok:#7bd18b;--warn:#ffbf5e;--low:#ff8b7d;--tint:#2d241f;--btnInk:#2b1d16}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#17120f;--card:#231c18;--ink:#f6ece4;--soft:#b9a89c;--line:#3a2f29;--mat:#8f2f1d;--accent:#ff8a6a;--v:#6cc777;--f:#ffae54;--g:#e6bf4f;--m:#c58bd6;--d:#6fb3ee;--ok:#7bd18b;--warn:#ffbf5e;--low:#ff8b7d;--tint:#2d241f;--btnInk:#2b1d16}
+:root{color-scheme:light;--bg:#fffaf5;--card:#ffffff;--ink:#2b1d16;--soft:#76655b;--line:#efe3d8;--mat:var(--matL,#e2553a);--accent:var(--accL,#c2401f);--v:#3f9a4a;--f:#ef8a1c;--g:#c99a1e;--m:#8d4b9e;--d:#2f7fc1;--ok:#2e8540;--warn:#b86a00;--low:#c0392b;--tint:#fbefe6;--matInk:var(--mInk,#fff);--btnInk:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17120f;--card:#231c18;--ink:#f6ece4;--soft:#b9a89c;--line:#3a2f29;--mat:var(--matD,#8f2f1d);--accent:var(--accD,#ff8a6a);--v:#6cc777;--f:#ffae54;--g:#e6bf4f;--m:#c58bd6;--d:#6fb3ee;--ok:#7bd18b;--warn:#ffbf5e;--low:#ff8b7d;--tint:#2d241f;--btnInk:#2b1d16}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17120f;--card:#231c18;--ink:#f6ece4;--soft:#b9a89c;--line:#3a2f29;--mat:var(--matD,#8f2f1d);--accent:var(--accD,#ff8a6a);--v:#6cc777;--f:#ffae54;--g:#e6bf4f;--m:#c58bd6;--d:#6fb3ee;--ok:#7bd18b;--warn:#ffbf5e;--low:#ff8b7d;--tint:#2d241f;--btnInk:#2b1d16}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:72px}
+html{-webkit-text-size-adjust:100%;height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100%;height:100dvh;display:flex;flex-direction:column}
+#scroll{flex:1;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:16px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -28,8 +29,13 @@ button{cursor:pointer}
 .top .row{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
 .brand{font-weight:900;font-size:20px;letter-spacing:-.01em;flex:1}
 .kids{display:flex;gap:8px;overflow-x:auto;max-width:720px;margin:10px auto 0;padding-bottom:2px;scrollbar-width:none}
-.kid{flex:none;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:99px;padding:6px 14px;min-height:40px;font-weight:800}
-.kid[aria-pressed=true]{background:#fff;color:#a8331a;border-color:#fff}
+.kid{flex:none;border:2px solid color-mix(in srgb,var(--matInk) 55%,transparent);background:transparent;color:var(--matInk);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:800}
+.kid[aria-pressed=true]{background:var(--matInk);color:var(--mat);border-color:var(--matInk)}
+.kid.cog{padding:0;width:44px;display:grid;place-items:center}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.mrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mrow .field{flex:1;min-height:44px;padding:8px 12px}
+.mrow .x{flex:none;width:40px;height:40px;border:0;background:var(--tint);border-radius:50%;font-size:18px;font-weight:900}.mrow .x:disabled{opacity:.3}
+.filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 main{max-width:720px;margin:0 auto;padding:0 16px}
 h1{font-size:28px;line-height:1.1;margin:18px 0 4px;font-weight:900;text-wrap:balance}
 h2{font-size:20px;line-height:1.2;margin:0;font-weight:900}
@@ -61,12 +67,12 @@ h2{font-size:20px;line-height:1.2;margin:0;font-weight:900}
 .btn.ghost{background:var(--tint);color:var(--ink)}
 .btn.danger{background:var(--low)}
 .btn.wide{width:100%}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav.tabs{flex:none;position:relative;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
 nav.tabs button{flex:1;max-width:180px;background:none;border:0;padding:6px 2px 6px;min-height:54px;font-weight:800;font-size:13px;white-space:nowrap;line-height:1.2;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button svg{width:22px;height:22px;flex:none}
 nav.tabs button[aria-current=page]{color:var(--accent)}
 .sheet-bg{position:fixed;inset:0;background:rgba(20,10,5,.45);z-index:10;display:none}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;z-index:11;padding:8px 16px 0;display:none;max-width:720px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:94vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:22px 22px 0 0;z-index:11;padding:8px 16px 0;display:none;max-width:720px;margin:0 auto}
 .sheet.open,.sheet-bg.open{display:block}
 .sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
 .sheet h2{margin-bottom:10px}
@@ -124,11 +130,13 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 </style>
 </head>
 <body>
+<div id="scroll">
 <header class="top">
-  <div class="row"><div class="brand">Little Plates</div><button class="kid" id="addKidTop" type="button" aria-label="Add a child">+ Child</button></div>
+  <div class="row"><div class="brand">Little Plates</div><button class="kid" id="addKidTop" type="button" aria-label="Add a child">+ Child</button><button class="kid cog" id="settingsBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div class="kids" id="kids" role="group" aria-label="Choose child"></div>
 </header>
 <main id="view"><p class="status">Loading your log…</p></main>
+</div>
 <nav class="tabs" aria-label="Sections">
   <button data-tab="today" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>Today</button>
   <button data-tab="week" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Week check</button>
@@ -142,171 +150,289 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 {
 /* ---------- FOOD DATA ----------
 Per 100 g: kJ, protein g, fat g, carbs g, fibre g, calcium mg, iron mg, zinc mg, vitamin C mg, sodium mg.
+Amounts: p=unit/units=grams=counts, c=grams per cup, t=grams per tbsp, s=grams per tsp, l=ml list (drinks), g=gram list, x=label=grams.
 Groups: serves per 100 g (v veg/legumes, f fruit, g grains, m lean meat/alternatives, d milk/yoghurt/cheese).
 Flags: x = sometimes food, h = not before 12 months, c = choking risk under 5 when whole, i = infant milk.
 Values are typical Australian values rounded from the Australian Food Composition Database (FSANZ) and manufacturer averages. */
-const RAW=`White bread|toast,sandwich|1030,8.5,2.5,45,2.7,60,1.3,0.7,0,430|g2.5|1 slice:35,½ slice:17,1 toast finger:8|
-Wholemeal bread|brown bread,toast,sandwich|980,9.5,2.5,40,6.5,60,2,1.5,0,420|g2.5|1 slice:35,½ slice:17,1 toast finger:8|
-Multigrain bread|grain bread,toast|1000,9.5,3.5,41,5.5,70,1.8,1.2,0,410|g2.5|1 slice:35,½ slice:17|
-Raisin toast|fruit bread|1100,8,3,50,4,60,1.4,0.8,0,300|g2.5|1 slice:35,½ slice:17|
-Bread roll|bun|1080,9,3,47,2.7,60,1.3,0.7,0,450|g2.5|1 small roll:45,1 roll:65|
-Wrap or tortilla|burrito,mountain bread|1250,8.5,6,50,3,70,1.4,0.7,0,500|g2.5|½ wrap:30,1 wrap:60|
-Crumpet||790,5,0.6,39,2,90,0.8,0.4,0,640|g1.6|1 crumpet:50|
-English muffin||950,9,2,44,2.5,120,1.4,0.7,0,420|g2.5|½ muffin:33,1 muffin:65|
-Wheat biscuit cereal|weet-bix,weetbix,vita brits,cereal|1500,12,1.4,67,11,35,11.7,2.6,0,270|g3.3|1 biscuit:15,2 biscuits:30,3 biscuits:45|
-Porridge made with water|oats,oatmeal|260,2.4,1.4,10,1.5,10,0.8,0.6,0,3|g0.83|¼ cup:60,½ cup:120,1 cup:240|
-Porridge made with milk|oats,oatmeal|400,4.8,3,12,1,100,0.5,0.6,0,40|g0.5,d0.2|¼ cup:60,½ cup:120,1 cup:240|
-Rolled oats (dry)|overnight oats,oats|1600,12,8.5,58,10,45,4,2.5,0,3|g3.3|2 tbsp:15,¼ cup:25,½ cup:45|
-Baby rice cereal, iron-fortified (made up)|farex,infant cereal,baby cereal|380,2,1.5,15,0.2,100,2.5,0.5,10,15|g0.6|1 tbsp:15,2 tbsp:30,¼ cup:60,½ cup:120|
-Corn flakes|cornflakes,cereal|1600,7,0.6,84,3,5,10,0.3,0,600|g3.3|½ cup:15,1 cup:30|x
-Puffed rice cereal|rice bubbles,cereal|1650,7,1,85,1,10,10,1,0,600|g3.3|½ cup:15,1 cup:30|x
-Muesli|granola,cereal|1600,10,7,60,8,50,3,2,0,20|g3.3|¼ cup:30,½ cup:60|
-Rice, white, cooked|rice|560,2.6,0.3,29,0.4,4,0.2,0.5,0,2|g1.05|2 tbsp:25,¼ cup:45,½ cup:95,1 cup:190|
-Rice, brown, cooked|rice|590,2.8,0.9,29,1.6,8,0.4,0.7,0,3|g1.05|2 tbsp:25,¼ cup:45,½ cup:95,1 cup:190|
-Pasta, cooked|spaghetti,macaroni,penne,noodles|600,5,0.6,30,1.8,7,0.5,0.5,0,2|g1.25|¼ cup:40,½ cup:80,1 cup:160|
-Pasta, wholemeal, cooked|spaghetti,penne|590,5.5,0.9,26,4,15,1.4,1,0,4|g1.25|¼ cup:40,½ cup:80,1 cup:160|
-Egg noodles, cooked|noodles,hokkien|580,4.5,1,27,1.2,10,0.5,0.4,0,5|g1.25|¼ cup:40,½ cup:80,1 cup:160|
-Couscous, cooked||470,3.8,0.2,23,1.4,8,0.4,0.3,0,5|g1.25|¼ cup:40,½ cup:80|
-Quinoa, cooked||500,4.4,1.9,21,2.8,17,1.5,1.1,0,7|g1.25|¼ cup:40,½ cup:80|
-Polenta, cooked|cornmeal|300,1.6,0.3,15,0.6,2,0.3,0.2,0,1|g1|¼ cup:60,½ cup:120|
-Rice crackers|crackers|1650,7.5,2,83,1.5,10,0.6,1.2,0,400|g3|5 crackers:10,10 crackers:20|
-Wholegrain crispbread|vita-weat,crackers,ryvita|1650,11,6,64,9,30,2.7,2,0,450|g3|1 cracker:7,2 crackers:14,4 crackers:28|
-Rice or corn cakes|corn thins,rice cake|1600,8,3,80,4,8,1.5,1.5,0,150|g3|1 cake:6,2 cakes:12|
-Popcorn, plain|popcorn|1600,12,4.5,64,14,10,3,3,0,8|g3.3|1 cup:8,2 cups:16|c
-Pikelet|pancake,hotcake|1040,6.5,6,38,1.2,90,0.8,0.5,0,400|g1.5|1 pikelet:20,1 pancake:50|
-Teething rusk|rusk,baby biscuit|1700,9,5,77,2,300,4,1,0,90|g2.5|1 rusk:17|
-Plain sweet biscuit|arrowroot,milk arrowroot,cookie,marie|1850,7,10,77,2,30,1.5,0.5,0,230|g0|1 biscuit:8,2 biscuits:16|x
-Banana bread||1400,5,13,50,2,30,1,0.4,1,270|g0|½ slice:40,1 slice:80|x
-Muffin or cake|cupcake,cake,muffin|1500,5,16,50,1.5,60,1,0.4,1,300|g0|1 mini muffin:25,1 muffin:80,1 slice cake:60|x
-Muesli bar|snack bar,granola bar|1800,6,15,65,4,30,1.5,1,0,100|g0|1 bar:30|x
-Broccoli, cooked|broccolini|120,3.5,0.4,2,3.3,35,0.7,0.4,65,15|v1.33|1 floret:10,¼ cup:35,½ cup:75|
-Carrot, cooked||120,0.8,0.2,5.5,3,30,0.3,0.2,3,50|v1.33|1 stick:10,¼ cup:35,½ cup:75|
-Carrot, raw|carrot sticks|140,0.9,0.2,6,3,30,0.3,0.2,5,40|v1.33|1 stick:10,½ carrot:40,1 carrot:80|c
-Pumpkin, cooked|butternut|220,1.5,0.5,9.5,1.6,15,0.4,0.3,10,2|v1.33|1 tbsp:20,¼ cup:40,½ cup:75|
-Sweet potato, cooked|kumara|330,1.8,0.1,17,2.8,25,0.5,0.3,18,30|v1.33|1 tbsp:20,¼ cup:40,½ cup:75|
-Potato, boiled or baked|spud,potatoes|280,2.3,0.1,14,1.6,5,0.4,0.3,13,5|v1.33|1 small piece:20,½ potato:75,1 potato:150|
-Mashed potato|mash|380,2,3.5,13,1.4,25,0.3,0.3,9,150|v1.2|2 tbsp:40,¼ cup:55,½ cup:110|
-Peas, cooked|green peas,frozen peas|290,5.5,0.4,8,5.5,25,1.4,0.9,15,3|v1.33|1 tbsp:15,¼ cup:40,½ cup:75|
-Corn kernels|sweetcorn,corn on the cob|400,3.3,1.3,17,3,3,0.5,0.6,6,2|v1.33|1 tbsp:15,¼ cup:40,½ cob:60|
-Green beans, cooked|beans|110,1.9,0.2,3,3,40,0.8,0.3,9,2|v1.33|3 beans:15,¼ cup:35,½ cup:75|
-Cauliflower, cooked||100,2,0.3,2.5,2.3,15,0.3,0.2,40,15|v1.33|1 floret:12,½ cup:75|
-Zucchini, cooked|courgette|70,1.2,0.2,1.8,1.2,15,0.4,0.3,10,2|v1.33|¼ cup:40,½ cup:75|
-Spinach, cooked|silverbeet|100,3,0.3,1,2.5,120,2.6,0.6,10,70|v1.33|1 tbsp:20,¼ cup:45|
-Baby spinach, raw|spinach,salad leaves|90,2.5,0.4,1,2.2,60,2.2,0.5,28,50|v1.33|handful:15,1 cup:30|
-Lettuce|salad,cos|60,1,0.2,1.5,1.5,20,0.5,0.2,7,10|v1.33|1 leaf:10,1 cup:40|
-Cucumber||50,0.6,0.1,2,0.7,15,0.2,0.2,5,3|v1.33|2 slices:20,1 stick:15,¼ cucumber:50|
-Tomato|cherry tomato|80,0.9,0.2,2.8,1.3,8,0.3,0.2,14,5|v1.33|1 cherry tomato:15,½ tomato:60,1 tomato:120|
-Capsicum, red|bell pepper,red pepper|120,1,0.3,5,1.7,8,0.4,0.2,140,2|v1.33|1 strip:10,¼ capsicum:40|
-Snow peas||150,2.8,0.2,4,2.6,40,1,0.3,60,3|v1.33|3 snow peas:15,½ cup:40|
-Mushrooms, cooked|mushroom|110,3,0.4,0.5,2.5,3,0.4,0.5,1,5|v1.33|1 mushroom:15,¼ cup:40|
-Avocado|guacamole|870,1.9,22,0.5,3.5,10,0.5,0.4,7,4|v1.33|1 tbsp:15,¼ avocado:40,½ avocado:80|
-Beetroot, canned|beets|200,1,0.1,9,2,15,0.6,0.3,3,200|v1.33|1 slice:15,¼ cup:40|
-Mixed frozen vegetables|mixed veg,veggies|260,3,0.5,8,4,25,0.8,0.5,12,30|v1.33|2 tbsp:25,¼ cup:40,½ cup:75|
-Vegetable puree (baby)|baby food,veggie pouch,puree|200,1.2,0.3,8,2,20,0.4,0.2,10,20|v1.33|1 tbsp:15,1 frozen cube:20,1 pouch:120|
-Pumpkin soup|soup|220,1.5,2.5,6,1.2,30,0.3,0.2,6,250|v0.8|½ cup:125,1 cup:250|
-Baked beans|beans,canned beans|350,4.7,0.5,11,5,40,1.3,0.6,1,380|v0.67,m0.33|2 tbsp:35,¼ cup:65,½ cup:130|
-Chickpeas, canned|garbanzo|480,6.5,2,14,6,40,1.4,1,0,230|v0.67,m0.33|2 tbsp:25,¼ cup:40,½ cup:80|
-Lentils, cooked|red lentils|450,7,0.5,13,4,15,2.2,1,1,3|v0.67,m0.33|2 tbsp:25,¼ cup:50,½ cup:100|
-Kidney beans, canned|beans,black beans|420,7,0.5,12,6,35,1.7,0.8,0,250|v0.67,m0.33|2 tbsp:25,¼ cup:45,½ cup:90|
-Edamame|soy beans|500,11,5,9,5,60,2.3,1.4,6,6|v0.67,m0.33|10 beans:15,¼ cup:40|
-Lentil dhal|dal,dahl|450,6,3,13,3.5,25,1.8,0.9,2,200|v0.5,m0.3|¼ cup:60,½ cup:125|
-Hummus|houmous,dip|1050,7,17,10,5.5,40,2,1.3,1,380|m0.5|1 tsp:7,1 tbsp:20,2 tbsp:40|
-Banana||380,1.3,0.3,20,2.4,5,0.3,0.2,8,1|f0.67|¼ banana:30,½ banana:60,1 small:100,1 medium:120|
-Apple||230,0.3,0.1,12,2.4,4,0.2,0.1,6,1|f0.67|1 slice:15,½ apple:75,1 apple:150|c
-Pear||230,0.3,0.1,12,2.6,6,0.2,0.1,3,2|f0.67|1 slice:15,½ pear:80,1 pear:160|
-Mandarin|clementine|200,0.8,0.2,9.6,1.8,30,0.2,0.1,40,2|f0.67|2 segments:20,1 mandarin:75|
-Orange||180,1,0.1,8.5,2,30,0.2,0.1,50,2|f0.67|1 wedge:25,½ orange:65,1 orange:130|
-Strawberries|strawberry,berries|120,0.7,0.2,4.5,2,15,0.5,0.2,55,6|f0.67|1 strawberry:12,½ cup:75,1 cup:150|
-Blueberries|blueberry,berries|240,0.7,0.3,12,2.4,6,0.3,0.2,10,1|f0.67|10 berries:15,¼ cup:35,½ cup:75|c
-Raspberries|raspberry,berries|190,1.2,0.6,5,6.5,25,0.7,0.4,26,1|f0.67|5 berries:20,½ cup:60|
-Mixed berries, frozen|berries|180,1,0.3,7,3.5,15,0.6,0.2,25,2|f0.67|2 tbsp:20,¼ cup:35,½ cup:75|
-Grapes||270,0.6,0.2,15,0.9,10,0.3,0.1,4,2|f0.67|5 grapes:25,½ cup:80|c
-Watermelon||130,0.5,0.2,7,0.5,7,0.2,0.1,8,1|f0.67|1 small wedge:100,1 cup:150|
-Rockmelon|cantaloupe,melon|150,0.7,0.2,7,1,10,0.2,0.2,35,15|f0.67|1 slice:60,1 cup:150|
-Kiwifruit|kiwi|230,1.1,0.4,10,3,30,0.3,0.1,90,4|f0.67|½ kiwi:40,1 kiwi:75|
-Mango||260,0.8,0.3,14,1.6,10,0.2,0.1,35,2|f0.67|1 slice:30,1 cheek:100|
-Pineapple||210,0.5,0.1,11,1.4,15,0.3,0.1,45,1|f0.67|1 piece:20,½ cup:80|
-Peach or nectarine|peach,nectarine|170,1,0.2,8.5,1.6,6,0.3,0.2,6,1|f0.67|1 slice:20,1 peach:130|
-Plum||190,0.7,0.3,9,1.5,6,0.2,0.1,9,1|f0.67|1 plum:65|
-Cherries|cherry|260,1,0.2,13,1.6,13,0.4,0.1,7,1|f0.67|5 cherries:30,½ cup:75|c
-Fruit salad||230,0.8,0.2,12,1.8,12,0.3,0.1,30,3|f0.67|¼ cup:40,½ cup:80,1 cup:160|
-Canned fruit in juice|tinned peaches,diced fruit|200,0.5,0.1,11,1.2,5,0.3,0.1,4,5|f0.67|1 snack cup:120,½ cup:120|
-Stewed apple|apple puree,applesauce|200,0.2,0.1,11,2,4,0.2,0.1,3,2|f0.67|1 tbsp:20,¼ cup:60,½ cup:120|
-Fruit puree pouch|fruit pouch,baby food,puree|220,0.4,0.2,12,1.5,5,0.2,0.1,20,3|f0.67|1 pouch:120|
-Sultanas or raisins|raisins,dried fruit|1250,3,0.5,73,4,50,1.8,0.3,1,20|f3.33|1 tbsp:12,1 mini box:14|
-Dried apricots|dried fruit|1000,4,0.5,55,7,50,3,0.4,1,10|f3.33|1 apricot:8,4 apricots:30|
-Prunes|dried plum|900,2.5,0.4,50,7,40,0.9,0.4,0,3|f3.33|1 prune:8,3 prunes:24|
-Orange juice|juice,fruit juice|180,0.6,0.1,9,0.2,10,0.1,0.05,40,5|f0.8|small glass:125,1 cup:250|x
-Beef mince, cooked|mince,ground beef|900,26,12,0,0,10,2.7,5.8,0,70|m1.54|1 tbsp:15,¼ cup:50,½ cup:100|
-Beef steak, cooked|beef,steak,roast beef|800,30,7,0,0,6,3,5.5,0,60|m1.54|1 small strip:15,palm-size piece:65|
-Lamb, cooked|lamb chop,roast lamb,cutlet|950,28,12,0,0,10,2.3,4.5,0,70|m1.54|1 small strip:15,1 cutlet (meat):35,palm-size piece:65|
-Pork, cooked|pork chop,roast pork|820,30,8,0,0,8,1,3,0,60|m1.54|1 small strip:15,palm-size piece:65|
-Kangaroo, cooked|roo|600,30,2,0,0,5,4,3.6,0,50|m1.54|1 small strip:15,palm-size piece:65|
-Chicken breast, cooked|chicken|700,31,4,0,0,8,0.5,1,0,60|m1.25|1 small strip:15,¼ cup shredded:35,½ cup:70|
-Chicken thigh or drumstick, cooked|chicken,drumstick,roast chicken|800,27,9,0,0,10,1,2.5,0,85|m1.25|1 small strip:15,1 drumstick (meat):60,½ cup:70|
-Chicken schnitzel|schnitzel,crumbed chicken|1000,22,10,13,0.8,20,1,1,0,350|m0.9,g0.4|1 strip:30,½ schnitzel:75|
-Chicken nuggets|nuggets|1050,15,15,15,1,15,0.6,0.6,0,500|m0.5|1 nugget:18,4 nuggets:72|x
-White fish, cooked|fish,barramundi,flathead,snapper,hoki|450,23,1.5,0,0,15,0.3,0.5,0,90|m1|1 tbsp flaked:15,½ fillet:60,1 fillet:120|
-Salmon, cooked|fish,salmon fillet|850,25,12,0,0,12,0.5,0.5,0,50|m1|1 tbsp flaked:15,½ fillet:60,1 fillet:120|
-Tuna, canned in springwater|tuna|450,25,1,0,0,10,1,0.7,0,350|m1|1 tbsp:15,small can:70|
-Salmon, canned (with bones)|tinned salmon|650,21,8,0,0,230,0.9,0.8,0,400|m1|1 tbsp:15,small can:70|
-Sardines, canned|sardine|900,24,13,0,0,380,2.5,2,0,400|m1|1 sardine:20,small can:70|
-Fish fingers|fish sticks|900,12,9,18,1,20,0.5,0.4,0,350|m0.5,g0.6|1 finger:25,3 fingers:75|
-Egg, boiled or poached|egg,eggs,poached|600,13,10,0.5,0,45,1.7,1.1,0,140|m0.83|½ egg:25,1 egg:52,2 eggs:104|
-Scrambled egg or omelette|egg,eggs,omelet|650,11.5,11,1.5,0,70,1.4,1,0,190|m0.75|2 tbsp:30,1 egg's worth:60,2 eggs' worth:120|
-Tofu, firm|bean curd|520,12,7,1,1,320,2,1.2,0,10|m0.6|2 cubes:30,¼ cup:60,½ cup:120|
-Peanut butter|nut butter,peanut paste|2550,25,50,13,8,40,1.7,3,0,400|m3.33|thin spread:5,1 tsp:7,1 tbsp:20|
-Almond or other nut butter|almond butter,nut paste|2600,21,55,8,10,270,3.5,3,0,10|m3.33|thin spread:5,1 tsp:7,1 tbsp:20|
-Mixed nuts|nuts,almonds,cashews|2600,18,54,8,7,100,3,3.5,0,5|m3.33|small handful:30|c
-Meatballs, home-made|rissoles,meatball|950,18,14,6,0.5,30,2.2,4,1,350|m1,g0.2|1 meatball:20,3 meatballs:60|
-Spaghetti bolognese|bolognaise,spag bol,pasta sauce|520,7,4,15,1.8,20,1,1.3,4,160|g0.6,m0.25,v0.4|¼ cup:60,½ cup:125,1 cup:250|
-Beef and vegetable casserole|stew,casserole|400,9,4,4,1.3,15,1.4,2.5,5,200|m0.5,v0.5|¼ cup:60,½ cup:125,1 cup:250|
-Shepherd's pie|cottage pie|450,6,4.5,9,1.5,25,1,1.5,6,200|m0.3,v0.6|¼ cup:60,½ cup:125,1 cup:250|
-Lasagne|lasagna|650,9,7,12,1.2,100,1,1.6,3,300|g0.4,m0.3,d0.2,v0.2|small piece:100,1 piece:200|
-Macaroni cheese|mac and cheese|700,8,7,18,1,150,0.5,1,0,300|g0.6,d0.3|¼ cup:60,½ cup:120|
-Chicken and veg stir-fry with rice|stir fry,stirfry|520,7,3.5,17,1.3,15,0.5,0.7,12,220|g0.5,m0.3,v0.5|½ cup:120,1 cup:240|
-Fried rice||700,5,6,23,1.2,20,0.6,0.6,5,400|g0.8,v0.3,m0.1|¼ cup:50,½ cup:100,1 cup:200|
-Sushi roll|sushi,hand roll|650,5,2,30,0.7,10,0.4,0.5,1,350|g1,m0.15|1 small piece:25,1 hand roll:100|
-Tacos, beef|taco,nachos|900,10,10,15,2,90,1.3,2,5,350|g0.5,m0.4,v0.4,d0.2|1 taco:90|
-Chicken noodle soup|soup|180,3,1,4,0.6,10,0.3,0.3,3,250|m0.1,v0.2,g0.1|½ cup:125,1 cup:250|
-Home-made pizza|pizza|1000,11,8,30,2,160,1,1.2,3,550|g1,d0.3,v0.1|½ slice:40,1 slice:80|
-Meat and vegetable puree (baby)|baby food,meat pouch,puree|300,4,2,6,1.3,15,0.9,1.1,2,30|m0.3,v0.6|1 tbsp:15,1 frozen cube:20,1 pouch:120|
-Ham|deli meat,sliced meat|450,18,3,1,0,8,0.7,1.8,0,1100|m0|1 slice:15|x
-Sausage, cooked|sausages,snag,frankfurt|1100,13,20,6,0.5,30,1.5,2,0,750|m0|1 thin sausage:40,½ sausage:20|x
-Meat pie|pie,party pie|1100,8,15,25,1.3,20,1.2,1.5,0,450|m0|1 party pie:40,1 pie:175|x
-Sausage roll||1300,8,20,25,1.3,25,1,1,0,550|m0|1 party roll:30,1 roll:120|x
-Milk, full cream|milk,whole milk,cows milk|270,3.3,3.4,4.7,0,115,0.05,0.4,1,40|d0.4|splash:30,½ cup:125,small cup:150,1 cup:250|
-Milk, reduced fat|lite milk,low fat milk,skim milk|210,3.6,1.3,5,0,125,0.05,0.4,1,45|d0.4|splash:30,½ cup:125,small cup:150,1 cup:250|
-Flavoured milk|chocolate milk,strawberry milk|330,3.4,1.5,9.5,0,115,0.2,0.4,0,60|d0.4|small carton:250,½ cup:125|x
-Soy milk, calcium-fortified|soy milk,plant milk|250,3.2,3,4.7,0.5,120,0.4,0.3,0,40|d0.4|½ cup:125,1 cup:250|
-Oat milk, calcium-fortified|oat milk,almond milk,plant milk|200,1,1.5,6.5,0.8,120,0.1,0.1,0,40|d0.4|½ cup:125,1 cup:250|
-Yoghurt, plain|yogurt,natural yoghurt|370,5,4,5,0,180,0.1,0.6,1,60|d0.5|1 tbsp:20,2 tbsp:40,1 small tub:100,½ cup:125|
-Yoghurt, Greek|greek yogurt|500,6,9,4,0,120,0.1,0.5,0,40|d0.5|1 tbsp:20,2 tbsp:40,½ cup:125|
-Yoghurt, flavoured|yogurt,fruit yoghurt,yoghurt pouch|400,4.5,3,13,0,150,0.1,0.5,1,55|d0.5|1 kids pouch:70,1 small tub:100,½ cup:125|
-Cheese, cheddar|cheese,tasty cheese|1700,25,33,0.1,0,750,0.2,3.5,0,650|d2.5|1 cube:10,2 tbsp grated:15,1 slice:20|
-Cheese stick|string cheese,mozzarella,cheese stringer|1250,23,22,1,0,600,0.2,3,0,600|d2.5|1 stick:20|
-Ricotta|cottage cheese|600,9,10,2,0,200,0.3,1.2,0,150|d0.83|1 tbsp:20,¼ cup:60|
-Cream cheese|philadelphia|1200,7,30,3,0,90,0.1,0.6,0,350|d0|1 tsp:7,1 tbsp:20|x
-Custard||420,3.5,3,14,0,120,0.1,0.4,0,60|d0.3|¼ cup:60,½ cup:125|
-Ice cream|gelato|800,3.5,10,22,0,120,0.1,0.4,0,70|d0|1 scoop:50|x
-Fruit smoothie with milk|smoothie,milkshake|330,3.5,2.5,12,0.8,110,0.1,0.4,4,40|f0.25,d0.35|½ cup:125,1 cup:250|
-Breast milk|breastfeed,breastfeeding,feed|290,1,4.1,7,0,33,0.05,0.15,4,15||short feed (about 80 ml):80,1 feed (about 150 ml):155,long feed (about 200 ml):205|i
-Infant formula (made up)|formula,bottle|280,1.3,3.5,7.3,0,50,0.8,0.6,9,18||60 ml:62,120 ml:125,180 ml bottle:185,240 ml bottle:245|i
-Water|drink|0,0,0,0,0,0,0,0,0,0||1 cup:250|
-Vegemite or yeast spread|vegemite,promite,marmite|730,26,1,13,7,70,4,4,0,3300||thin scrape:2,1 tsp:5|
-Butter|spread|3000,0.6,81,0.6,0,15,0,0,0,550||1 tsp:5|x
-Margarine spread|marg,spread|2600,0.3,70,0.5,0,10,0,0,0,400||1 tsp:5|
-Olive oil|oil,canola oil|3700,0,100,0,0,0,0,0,0,0||1 tsp:5|
-Honey||1300,0.3,0,82,0,5,0.2,0.2,0,10||1 tsp:7|xh
-Jam|jelly|1100,0.4,0,65,1,10,0.3,0,5,15||1 tsp:7|x
-Tomato sauce|ketchup|450,1.2,0.1,24,1,15,0.5,0.2,10,1000||1 tsp:7,1 tbsp:20|x
-Hot chips|fries,chips|830,3,8,27,3,10,0.7,0.4,10,250||5 chips:25,small serve:100|x
-Potato chips|crisps,chips|2200,6,33,50,4,20,1,0.6,15,600||5 chips:10,small packet:19|x
-Chocolate|choc|2200,7,30,58,2,220,1.5,1,0,80||1 square:5,small bar:15|x
-Soft drink or cordial|soda,lemonade,cordial,cola|180,0,0,10.6,0,3,0,0,0,10||½ cup:125,1 cup:250|x`;
+const RAW=`White bread|toast,sandwich|1030,8.5,2.5,45,2.7,60,1.3,0.7,0,430|g2.5|p=slice/slices=35=½,1,2;x=1 toast finger=8|
+Wholemeal bread|brown bread,toast,sandwich|980,9.5,2.5,40,6.5,60,2,1.5,0,420|g2.5|p=slice/slices=35=½,1,2;x=1 toast finger=8|
+Multigrain bread|grain bread,toast|1000,9.5,3.5,41,5.5,70,1.8,1.2,0,410|g2.5|p=slice/slices=35=½,1,2|
+Sourdough bread|toast|1000,9,1.5,46,2.5,25,1.5,0.8,0,500|g2.5|p=slice/slices=45=½,1,2|
+Raisin toast|fruit bread,fruit loaf|1100,8,3,50,4,60,1.4,0.8,0,300|g2.5|p=slice/slices=35=½,1,2|
+Bread roll|bun|1080,9,3,47,2.7,60,1.3,0.7,0,450|g2.5|p=small roll/small rolls=45=1,2;p=large roll/large rolls=65=½,1|
+Wrap or tortilla|burrito,mountain bread,flatbread|1250,8.5,6,50,3,70,1.4,0.7,0,500|g2.5|p=wrap/wraps=60=½,1|
+Pita bread|pocket bread,lebanese bread|1100,9,1.5,52,2.5,70,1.5,0.8,0,450|g2.5|p=small pita/small pitas=40=½,1;p=large pita/large pitas=70=½,1|
+Naan bread|naan|1200,8.5,6,48,2,70,1.5,0.7,0,500|g2.5|p=naan/naans=90=¼,½,1|
+Bagel||1050,10,1.5,50,2.5,30,1.5,0.8,0,450|g2.5|p=bagel/bagels=85=½,1|
+Crumpet||790,5,0.6,39,2,90,0.8,0.4,0,640|g1.6|p=crumpet/crumpets=50=1,2|
+English muffin||950,9,2,44,2.5,120,1.4,0.7,0,420|g2.5|p=English muffin/English muffins=65=½,1|
+Hot cross bun|fruit bun|1150,8,5,50,2.5,60,1.4,0.6,0,250|g1.5|p=bun/buns=70=½,1|
+Garlic bread||1450,8,15,43,2.5,50,1.2,0.6,0,550|g0|p=slice/slices=25=1,2|x
+Croissant||1750,8,21,45,2,40,1.5,0.7,0,450|g0|p=croissant/croissants=60=½,1|x
+Scone||1450,7.5,11,52,2,100,1.2,0.6,0,600|g0|p=scone/scones=50=½,1|x
+Wheat biscuit cereal|weet-bix,weetbix,vita brits,cereal|1500,12,1.4,67,11,35,11.7,2.6,0,270|g3.3|p=biscuit/biscuits=15=1,2,3|
+Wheat bran flakes cereal|bran flakes,sultana bran,cereal|1450,11,2,63,15,40,12,3,0,400|g3.3|c=40=½,1|
+Porridge made with water|oats,oatmeal|260,2.4,1.4,10,1.5,10,0.8,0.6,0,3|g0.83|c=240=¼,½,1|
+Porridge made with milk|oats,oatmeal|400,4.8,3,12,1,100,0.5,0.6,0,40|g0.5,d0.2|c=240=¼,½,1|
+Rolled oats (dry)|overnight oats,oats|1600,12,8.5,58,10,45,4,2.5,0,3|g3.3|t=8;c=90=¼,½|
+Baby rice cereal, iron-fortified (made up)|farex,infant cereal,baby cereal|380,2,1.5,15,0.2,100,2.5,0.5,10,15|g0.6|t=15;c=240=¼,½|
+Baby oat cereal, iron-fortified (made up)|infant cereal,baby cereal,baby porridge|400,2.4,2,14,1,110,2.5,0.6,8,20|g0.6|t=15;c=240=¼,½|
+Baby puffs or melts|puffs,melts,baby snacks|1650,7,3,82,3,100,5,1,10,50|g3|x=small handful=4;x=¼ cup=7|
+Corn flakes|cornflakes,cereal|1600,7,0.6,84,3,5,10,0.3,0,600|g3.3|c=30=½,1|x
+Puffed rice cereal|rice bubbles,cereal|1650,7,1,85,1,10,10,1,0,600|g3.3|c=30=½,1|x
+Sweetened kids cereal|coco pops,froot loops,cereal|1600,7,3,82,4,20,8,1,0,400|g0|c=30=½,1|x
+Muesli|cereal|1600,10,7,60,8,50,3,2,0,20|g3.3|c=120=¼,½|
+Toasted muesli or granola|granola,cereal|1850,9,15,62,7,40,2.5,1.8,0,30|g3.3|c=110=¼,½|
+Rice, white, cooked|rice|560,2.6,0.3,29,0.4,4,0.2,0.5,0,2|g1.05|t=12;c=190=¼,½,1|
+Rice, brown, cooked|rice|590,2.8,0.9,29,1.6,8,0.4,0.7,0,3|g1.05|t=12;c=190=¼,½,1|
+Pasta, cooked|spaghetti,macaroni,penne,noodles|600,5,0.6,30,1.8,7,0.5,0.5,0,2|g1.25|c=160=¼,½,1|
+Pasta, wholemeal, cooked|spaghetti,penne|590,5.5,0.9,26,4,15,1.4,1,0,4|g1.25|c=160=¼,½,1|
+Egg noodles, cooked|noodles,hokkien|580,4.5,1,27,1.2,10,0.5,0.4,0,5|g1.25|c=160=¼,½,1|
+Rice noodles, cooked|noodles,vermicelli|470,1.6,0.3,25,0.8,4,0.2,0.3,0,20|g1.25|c=160=¼,½,1|
+Instant noodles, cooked|2 minute noodles,maggi|700,3.5,6,21,1,10,0.6,0.3,0,450|g0.8|c=170=½,1|x
+Gnocchi, cooked|potato gnocchi|650,3.5,0.3,33,1.5,10,0.4,0.3,5,300|g1|c=150=¼,½,1|
+Couscous, cooked||470,3.8,0.2,23,1.4,8,0.4,0.3,0,5|g1.25|c=160=¼,½|
+Quinoa, cooked||500,4.4,1.9,21,2.8,17,1.5,1.1,0,7|g1.25|c=170=¼,½|
+Polenta, cooked|cornmeal|300,1.6,0.3,15,0.6,2,0.3,0.2,0,1|g1|c=240=¼,½|
+Rice crackers|crackers|1650,7.5,2,83,1.5,10,0.6,1.2,0,400|g3|p=cracker/crackers=2=5,10,20|
+Wholegrain crispbread|vita-weat,crackers,ryvita|1650,11,6,64,9,30,2.7,2,0,450|g3|p=cracker/crackers=7=1,2,4|
+Water crackers|crackers,jatz|1750,10,8,74,3,25,1.5,0.6,0,600|g3|p=cracker/crackers=4=2,4,6|
+Rice or corn cakes|corn thins,rice cake|1600,8,3,80,4,8,1.5,1.5,0,150|g3|p=cake/cakes=6=1,2|
+Popcorn, plain|popcorn|1600,12,4.5,64,14,10,3,3,0,8|g3.3|c=8=1,2|c
+Pikelet|pancake,hotcake|1040,6.5,6,38,1.2,90,0.8,0.5,0,400|g1.5|p=pikelet/pikelets=20=1,2,3;p=pancake/pancakes=50=1,2|
+Waffle||1250,7,10,40,1.5,120,1.3,0.6,0,450|g1.5|p=waffle/waffles=35=1,2|
+Teething rusk|rusk,baby biscuit|1700,9,5,77,2,300,4,1,0,90|g2.5|p=rusk/rusks=17=1,2|
+Toddler fruit and oat bar|snack bar,toddler bar|1500,6,8,65,6,40,1.5,1,0,20|g1.5|p=bar/bars=20=1,2|
+Plain sweet biscuit|arrowroot,milk arrowroot,cookie,marie|1850,7,10,77,2,30,1.5,0.5,0,230|g0|p=biscuit/biscuits=8=1,2,3|x
+Banana bread||1400,5,13,50,2,30,1,0.4,1,270|g0|p=slice/slices=80=½,1|x
+Muffin or cake|cupcake,cake,muffin|1500,5,16,50,1.5,60,1,0.4,1,300|g0|x=1 mini muffin=25;p=muffin/muffins=80=½,1;x=1 slice of cake=60|x
+Muesli bar|snack bar,granola bar|1800,6,15,65,4,30,1.5,1,0,100|g0|p=bar/bars=30=1|x
+Corn chips|nachos,tortilla chips|2100,7,25,60,6,100,1,1,0,550|g0|c=30=½,1|x
+Pretzels||1600,10,3,78,3,20,2.5,0.9,0,1300|g0|c=40=½|x
+Broccoli, cooked|broccolini|120,3.5,0.4,2,3.3,35,0.7,0.4,65,15|v1.33|p=floret/florets=10=1,3;c=150=¼,½|
+Carrot, cooked||120,0.8,0.2,5.5,3,30,0.3,0.2,3,50|v1.33|p=stick/sticks=10=2,4;c=150=¼,½|
+Carrot, raw|carrot sticks|140,0.9,0.2,6,3,30,0.3,0.2,5,40|v1.33|p=stick/sticks=10=2,4;p=carrot/carrots=80=½,1|c
+Pumpkin, cooked|butternut|220,1.5,0.5,9.5,1.6,15,0.4,0.3,10,2|v1.33|t=20;c=150=¼,½|
+Sweet potato, cooked|kumara|330,1.8,0.1,17,2.8,25,0.5,0.3,18,30|v1.33|t=20;c=150=¼,½|
+Potato, boiled or baked|spud,potatoes|280,2.3,0.1,14,1.6,5,0.4,0.3,13,5|v1.33|x=1 small piece=20;p=potato/potatoes=150=½,1|
+Mashed potato|mash|380,2,3.5,13,1.4,25,0.3,0.3,9,150|v1.2|t=20;c=220=¼,½|
+Potato wedges, baked|wedges|650,3,5,22,3,10,0.7,0.4,10,200|v1|p=wedge/wedges=20=2,4|
+Hash brown||900,2.5,11,24,2.5,10,0.5,0.3,6,350|v0|p=hash brown/hash browns=60=1|x
+Peas, cooked|green peas,frozen peas|290,5.5,0.4,8,5.5,25,1.4,0.9,15,3|v1.33|t=15;c=150=¼,½|
+Corn kernels|sweetcorn,corn on the cob|400,3.3,1.3,17,3,3,0.5,0.6,6,2|v1.33|t=15;c=160=¼,½;p=cob/cobs=120=½,1|
+Creamed corn|creamed sweetcorn|330,2,1,17,2,4,0.4,0.4,4,250|v1.33|t=20;c=250=¼,½|
+Green beans, cooked|beans|110,1.9,0.2,3,3,40,0.8,0.3,9,2|v1.33|p=bean/beans=5=3,6;c=150=¼,½|
+Cauliflower, cooked||100,2,0.3,2.5,2.3,15,0.3,0.2,40,15|v1.33|p=floret/florets=12=1,3;c=150=½|
+Zucchini, cooked|courgette|70,1.2,0.2,1.8,1.2,15,0.4,0.3,10,2|v1.33|c=150=¼,½|
+Spinach, cooked|silverbeet|100,3,0.3,1,2.5,120,2.6,0.6,10,70|v1.33|t=20;c=180=¼,½|
+Baby spinach, raw|spinach,salad leaves|90,2.5,0.4,1,2.2,60,2.2,0.5,28,50|v1.33|x=handful=15;c=30=1|
+Kale, cooked||150,2,0.5,3,3,135,1,0.3,40,25|v1.33|c=130=¼,½|
+Bok choy, cooked|pak choy,asian greens|60,1.6,0.2,1,1.6,100,0.8,0.2,25,35|v1.33|c=170=¼,½|
+Cabbage, cooked||90,1.3,0.1,3.5,2.3,45,0.2,0.2,25,10|v1.33|c=150=¼,½|
+Brussels sprouts, cooked|sprouts|150,2.5,0.5,4,4,35,1.2,0.3,60,20|v1.33|p=sprout/sprouts=12=2,4;c=155=½|
+Asparagus, cooked||100,2.4,0.2,2,2,25,0.9,0.6,10,5|v1.33|p=spear/spears=15=2,4|
+Eggplant, cooked|aubergine|120,1,0.2,4,2.5,7,0.3,0.2,2,2|v1.33|c=100=½|
+Parsnip, cooked||300,1.3,0.3,15,3.6,35,0.6,0.3,13,10|v1.33|c=150=¼,½|
+Onion, cooked||160,1.2,0.2,7,1.6,20,0.2,0.2,5,3|v1.33|t=15;c=160=¼|
+Lettuce|salad,cos|60,1,0.2,1.5,1.5,20,0.5,0.2,7,10|v1.33|p=leaf/leaves=10=1,2;c=40=1|
+Green salad, mixed|salad|70,1.2,0.2,2,1.5,25,0.6,0.2,15,15|v1.33|c=40=½,1|
+Coleslaw|slaw|600,1.2,11,7,2,40,0.4,0.2,20,200|v1|c=120=¼,½|
+Cucumber||50,0.6,0.1,2,0.7,15,0.2,0.2,5,3|v1.33|p=slice/slices=10=2,4;p=stick/sticks=15=1,2|
+Celery||60,0.7,0.2,1.5,1.6,40,0.2,0.1,3,80|v1.33|p=stick/sticks=40=½,1|c
+Tomato|cherry tomato|80,0.9,0.2,2.8,1.3,8,0.3,0.2,14,5|v1.33|p=cherry tomato/cherry tomatoes=15=1,3,5;p=tomato/tomatoes=120=½,1|
+Capsicum, red|bell pepper,red pepper|120,1,0.3,5,1.7,8,0.4,0.2,140,2|v1.33|p=strip/strips=10=2,4;p=capsicum/capsicums=160=¼,½|
+Snow peas||150,2.8,0.2,4,2.6,40,1,0.3,60,3|v1.33|p=snow pea/snow peas=5=3,6;c=80=½|
+Mushrooms, cooked|mushroom|110,3,0.4,0.5,2.5,3,0.4,0.5,1,5|v1.33|p=mushroom/mushrooms=15=1,3;c=150=¼,½|
+Avocado|guacamole|870,1.9,22,0.5,3.5,10,0.5,0.4,7,4|v1.33|t=15;p=avocado/avocados=160=¼,½|
+Beetroot, canned|beets|200,1,0.1,9,2,15,0.6,0.3,3,200|v1.33|p=slice/slices=15=1,2;c=160=¼|
+Mixed frozen vegetables|mixed veg,veggies|260,3,0.5,8,4,25,0.8,0.5,12,30|v1.33|t=12;c=150=¼,½|
+Vegetable puree (baby)|baby food,veggie pouch,puree|200,1.2,0.3,8,2,20,0.4,0.2,10,20|v1.33|t=15;x=1 frozen cube=20;x=1 pouch=120|
+Vegetable fritters|zucchini fritters,corn fritters|800,6,10,18,2.5,60,1,0.7,5,300|v0.7,g0.4|p=fritter/fritters=40=1,2|
+Tomato pasta sauce|napoletana,passata,pasta sauce|230,1.7,2,7,1.8,20,0.7,0.3,10,350|v1|t=20;c=250=¼,½|
+Pumpkin soup|soup|220,1.5,2.5,6,1.2,30,0.3,0.2,6,250|v0.8|c=250=½,1|
+Vegetable soup|soup|160,1.5,0.6,5,1.5,20,0.4,0.2,8,250|v0.8|c=250=½,1|
+Minestrone|soup|200,2.5,0.8,7,2,25,0.7,0.3,6,280|v0.6,g0.2,m0.1|c=250=½,1|
+Baked beans|beans,canned beans|350,4.7,0.5,11,5,40,1.3,0.6,1,380|v0.67,m0.33|t=17;c=260=¼,½|
+Chickpeas, canned|garbanzo|480,6.5,2,14,6,40,1.4,1,0,230|v0.67,m0.33|t=12;c=160=¼,½|
+Lentils, cooked|red lentils|450,7,0.5,13,4,15,2.2,1,1,3|v0.67,m0.33|t=12;c=200=¼,½|
+Kidney beans, canned|beans,black beans|420,7,0.5,12,6,35,1.7,0.8,0,250|v0.67,m0.33|t=12;c=180=¼,½|
+Refried beans|beans|400,5,1.5,13,5,35,1.5,0.6,0,400|v0.67,m0.33|t=20;c=250=¼|
+Edamame|soy beans|500,11,5,9,5,60,2.3,1.4,6,6|v0.67,m0.33|p=bean/beans=1.5=10,20;c=155=¼|
+Lentil dhal|dal,dahl|450,6,3,13,3.5,25,1.8,0.9,2,200|v0.5,m0.3|c=250=¼,½|
+Hummus|houmous,dip|1050,7,17,10,5.5,40,2,1.3,1,380|m0.5|s=7;t=20|
+Falafel||1100,7,13,25,5,60,2.2,1,1,450|m0.5,v0.3|p=falafel/falafels=20=1,2,3|
+Banana||380,1.3,0.3,20,2.4,5,0.3,0.2,8,1|f0.67|p=banana/bananas=120=¼,½,1|
+Apple||230,0.3,0.1,12,2.4,4,0.2,0.1,6,1|f0.67|p=slice/slices=15=2,4;p=apple/apples=150=½,1|c
+Pear|nashi|230,0.3,0.1,12,2.6,6,0.2,0.1,3,2|f0.67|p=slice/slices=16=2,4;p=pear/pears=160=½,1|
+Mandarin|clementine|200,0.8,0.2,9.6,1.8,30,0.2,0.1,40,2|f0.67|p=segment/segments=10=2,4;p=mandarin/mandarins=75=½,1|
+Orange||180,1,0.1,8.5,2,30,0.2,0.1,50,2|f0.67|p=wedge/wedges=25=1,2;p=orange/oranges=130=½,1|
+Strawberries|strawberry,berries|120,0.7,0.2,4.5,2,15,0.5,0.2,55,6|f0.67|p=strawberry/strawberries=12=1,3,5;c=150=½,1|
+Blueberries|blueberry,berries|240,0.7,0.3,12,2.4,6,0.3,0.2,10,1|f0.67|x=10 berries=15;c=150=¼,½|c
+Raspberries|raspberry,blackberries,berries|190,1.2,0.6,5,6.5,25,0.7,0.4,26,1|f0.67|p=berry/berries=4=5,10;c=125=½|
+Mixed berries, frozen|berries|180,1,0.3,7,3.5,15,0.6,0.2,25,2|f0.67|t=10;c=150=¼,½|
+Grapes||270,0.6,0.2,15,0.9,10,0.3,0.1,4,2|f0.67|p=grape/grapes=5=5,10;c=160=½|c
+Watermelon||130,0.5,0.2,7,0.5,7,0.2,0.1,8,1|f0.67|p=small wedge/small wedges=100=1,2;c=150=½,1|
+Rockmelon|cantaloupe,melon|150,0.7,0.2,7,1,10,0.2,0.2,35,15|f0.67|p=slice/slices=60=1,2;c=160=½,1|
+Honeydew melon|melon|150,0.6,0.1,8,0.9,6,0.2,0.1,18,18|f0.67|p=slice/slices=60=1,2;c=170=½|
+Kiwifruit|kiwi|230,1.1,0.4,10,3,30,0.3,0.1,90,4|f0.67|p=kiwifruit/kiwifruits=75=½,1|
+Mango||260,0.8,0.3,14,1.6,10,0.2,0.1,35,2|f0.67|p=slice/slices=30=1,2;p=cheek/cheeks=100=1|
+Pineapple||210,0.5,0.1,11,1.4,15,0.3,0.1,45,1|f0.67|p=piece/pieces=20=1,3;c=165=½|
+Papaya|pawpaw|150,0.5,0.1,8,2.2,20,0.3,0.1,60,3|f0.67|p=slice/slices=60=1;c=140=½|
+Peach or nectarine|peach,nectarine|170,1,0.2,8.5,1.6,6,0.3,0.2,6,1|f0.67|p=slice/slices=20=2;p=peach/peaches=130=½,1|
+Apricot|apricots|180,1,0.1,8,2,15,0.4,0.2,10,1|f0.67|p=apricot/apricots=35=1,2|
+Plum||190,0.7,0.3,9,1.5,6,0.2,0.1,9,1|f0.67|p=plum/plums=65=½,1|
+Cherries|cherry|260,1,0.2,13,1.6,13,0.4,0.1,7,1|f0.67|p=cherry/cherries=6=5,10|c
+Lychees|lychee|290,0.8,0.4,16,1.3,5,0.3,0.1,70,1|f0.67|p=lychee/lychees=12=3,5|c
+Passionfruit||300,3,0.4,6,14,10,1,0.4,20,19|f0.67|p=passionfruit/passionfruits=20=1,2|
+Figs, fresh|fig|230,1,0.3,12,3,35,0.4,0.2,2,1|f0.67|p=fig/figs=50=1,2|
+Fruit salad||230,0.8,0.2,12,1.8,12,0.3,0.1,30,3|f0.67|c=160=¼,½,1|
+Canned fruit in juice|tinned peaches,diced fruit,tinned pineapple|200,0.5,0.1,11,1.2,5,0.3,0.1,4,5|f0.67|x=1 snack cup=120;c=240=½|
+Stewed apple|apple puree,applesauce|200,0.2,0.1,11,2,4,0.2,0.1,3,2|f0.67|t=20;c=240=¼,½|
+Fruit puree pouch|fruit pouch,baby food,puree|220,0.4,0.2,12,1.5,5,0.2,0.1,20,3|f0.67|x=1 pouch=120;t=15|
+Sultanas or raisins|raisins,dried fruit|1250,3,0.5,73,4,50,1.8,0.3,1,20|f3.33|t=12;x=1 mini box=14|
+Dried apricots|dried fruit|1000,4,0.5,55,7,50,3,0.4,1,10|f3.33|p=apricot/apricots=8=1,4|
+Prunes|dried plum|900,2.5,0.4,50,7,40,0.9,0.4,0,3|f3.33|p=prune/prunes=8=1,3|
+Dates|dried fruit|1200,2.5,0.4,68,8,60,1,0.3,0,5|f3.33|p=date/dates=8=1,3|
+Fruit strap|fruit leather,roll up|1350,1,1,75,3,20,1,0.2,10,50|f0|p=strap/straps=15=1|x
+Orange juice|juice,fruit juice|180,0.6,0.1,9,0.2,10,0.1,0.05,40,5|f0.8|l=60,125,250|x
+Apple juice|juice,fruit juice|190,0.1,0,11,0.1,6,0.2,0,2,5|f0.8|l=60,125,250|x
+Beef mince, cooked|mince,ground beef|900,26,12,0,0,10,2.7,5.8,0,70|m1.54|t=15;c=200=¼,½|
+Beef steak, cooked|beef,steak,roast beef|800,30,7,0,0,6,3,5.5,0,60|m1.54|x=1 small strip=15;g=50,100|
+Beef burger patty|rissole,hamburger patty|950,20,14,5,0.5,25,2.3,4,0,400|m1|p=patty/patties=80=½,1|
+Lamb, cooked|lamb chop,roast lamb,cutlet|950,28,12,0,0,10,2.3,4.5,0,70|m1.54|x=1 small strip=15;p=cutlet (meat)/cutlets (meat)=35=1,2;g=50,100|
+Lamb mince, cooked|mince|1000,25,16,0,0,15,2,4.5,0,75|m1.54|t=15;c=200=¼,½|
+Pork, cooked|pork chop,roast pork|820,30,8,0,0,8,1,3,0,60|m1.54|x=1 small strip=15;g=50,100|
+Pork mince, cooked|mince|950,25,15,0,0,15,1.1,3.2,0,70|m1.54|t=15;c=200=¼,½|
+Kangaroo, cooked|roo|600,30,2,0,0,5,4,3.6,0,50|m1.54|x=1 small strip=15;g=50,100|
+Chicken breast, cooked|chicken|700,31,4,0,0,8,0.5,1,0,60|m1.25|x=1 small strip=15;c=140=¼,½;g=50,100|
+Chicken thigh or drumstick, cooked|chicken,drumstick|800,27,9,0,0,10,1,2.5,0,85|m1.25|x=1 small strip=15;p=drumstick (meat)/drumsticks (meat)=60=1,2;g=50,100|
+Roast chicken|chicken,bbq chicken,rotisserie|900,26,12,0,0,12,0.8,1.8,0,80|m1.25|x=1 small strip=15;c=140=¼,½;g=50,100|
+Chicken mince, cooked|mince|800,25,10,0,0,12,0.9,2,0,80|m1.25|t=15;c=200=¼,½|
+Turkey, cooked|turkey breast|700,29,4,0,0,15,1,2.5,0,70|m1.25|p=slice/slices=20=1,2;g=50,100|
+Chicken schnitzel|schnitzel,crumbed chicken|1000,22,10,13,0.8,20,1,1,0,350|m0.9,g0.4|p=strip/strips=30=1,2;p=schnitzel/schnitzels=150=½,1|
+Chicken nuggets|nuggets|1050,15,15,15,1,15,0.6,0.6,0,500|m0|p=nugget/nuggets=18=1,3,5|x
+White fish, cooked|fish,barramundi,flathead,snapper,hoki|450,23,1.5,0,0,15,0.3,0.5,0,90|m1|t=15;p=fillet/fillets=120=½,1|
+Salmon, cooked|fish,salmon fillet|850,25,12,0,0,12,0.5,0.5,0,50|m1|t=15;p=fillet/fillets=120=½,1|
+Crumbed fish fillet|battered fish,fish|900,14,9,17,1,25,0.6,0.5,0,350|m0.6,g0.5|p=fillet/fillets=100=½,1|
+Fish cakes|fishcake|850,10,9,20,1.5,30,0.6,0.5,3,400|m0.5,g0.4|p=fish cake/fish cakes=50=1,2|
+Prawns, cooked|shrimp,prawn|420,23,1,0,0,60,0.6,1.5,0,400|m1|p=prawn/prawns=10=2,5|
+Tuna, canned in springwater|tuna|450,25,1,0,0,10,1,0.7,0,350|m1|t=15;x=1 small can (95 g)=70|
+Salmon, canned (with bones)|tinned salmon|650,21,8,0,0,230,0.9,0.8,0,400|m1|t=15;x=1 small can (95 g)=70|
+Sardines, canned|sardine|900,24,13,0,0,380,2.5,2,0,400|m1|p=sardine/sardines=20=1,2;x=1 small can=70|
+Fish fingers|fish sticks|900,12,9,18,1,20,0.5,0.4,0,350|m0.5,g0.6|p=fish finger/fish fingers=25=1,2,3|
+Egg, boiled or poached|egg,eggs,poached|600,13,10,0.5,0,45,1.7,1.1,0,140|m0.83|p=egg/eggs=52=½,1,2|
+Egg, fried|egg,eggs|800,13.5,15,0.5,0,55,1.9,1.2,0,170|m0.83|p=egg/eggs=50=1,2|
+Scrambled egg or omelette|egg,eggs,omelet|650,11.5,11,1.5,0,70,1.4,1,0,190|m0.75|t=15;x=1 egg's worth=60;x=2 eggs' worth=120|
+Vegetable frittata|frittata,egg muffins|650,9,10,4,1,90,1.2,1,8,250|m0.6,v0.4|p=slice/slices=80=½,1|
+Quiche||1050,9,17,15,1,120,1,0.9,2,350|m0.4,d0.2,g0.4|p=slice/slices=100=½,1|
+Tofu, firm|bean curd,silken tofu|520,12,7,1,1,320,2,1.2,0,10|m0.6|p=cube/cubes=15=2,4;c=250=¼,½|
+Peanut butter|nut butter,peanut paste|2550,25,50,13,8,40,1.7,3,0,400|m3.33|x=thin spread=5;s=7;t=20|
+Almond or other nut butter|almond butter,nut paste,cashew spread|2600,21,55,8,10,270,3.5,3,0,10|m3.33|x=thin spread=5;s=7;t=20|
+Tahini|sesame paste|2650,22,58,1,9,140,4,4.6,0,30|m3.33|s=7;t=20|
+Mixed nuts|nuts,almonds,cashews|2600,18,54,8,7,100,3,3.5,0,5|m3.33|x=small handful=30;t=10|c
+Seeds (sunflower, pepitas)|pepitas,sunflower seeds,pumpkin seeds|2500,24,48,10,8,80,6,6,1,10|m3.33|t=10|
+Chia seeds|chia|2000,17,31,8,34,630,7.7,4.6,2,16|m3.33|s=5;t=12|
+Meatballs, home-made|rissoles,meatball|950,18,14,6,0.5,30,2.2,4,1,350|m1,g0.2|p=meatball/meatballs=20=1,3,5|
+Spaghetti bolognese|bolognaise,spag bol|520,7,4,15,1.8,20,1,1.3,4,160|g0.6,m0.25,v0.4|c=250=¼,½,1|
+Pasta with tomato sauce|napoli pasta|500,4.5,2,22,2,20,0.8,0.5,5,180|g0.9,v0.4|c=250=½,1|
+Pasta with pesto|pesto pasta|900,6,10,26,2,80,0.8,0.7,2,200|g1|c=200=½,1|
+Tuna pasta bake|pasta bake|600,9,6,14,1,90,0.6,0.7,1,250|g0.5,m0.4,d0.2|c=250=½,1|
+Macaroni cheese|mac and cheese|700,8,7,18,1,150,0.5,1,0,300|g0.6,d0.3|c=240=¼,½|
+Lasagne|lasagna|650,9,7,12,1.2,100,1,1.6,3,300|g0.4,m0.3,d0.2,v0.2|x=small piece=100;x=1 piece=200|
+Beef and vegetable casserole|stew,casserole|400,9,4,4,1.3,15,1.4,2.5,5,200|m0.5,v0.5|c=250=¼,½,1|
+Shepherd's pie|cottage pie|450,6,4.5,9,1.5,25,1,1.5,6,200|m0.3,v0.6|c=250=¼,½,1|
+Chilli con carne|chili,mince and beans|450,8,4,8,3,30,1.5,1.6,6,300|m0.5,v0.5|c=250=¼,½|
+Chicken curry with rice|curry|550,7,4.5,16,1,20,0.6,0.8,3,250|g0.5,m0.35,v0.2|c=240=½,1|
+Butter chicken|curry,chicken curry|650,10,10,5,1,40,0.8,1,3,400|m0.6,v0.1|c=240=¼,½|
+Chicken and veg stir-fry with rice|stir fry,stirfry|520,7,3.5,17,1.3,15,0.5,0.7,12,220|g0.5,m0.3,v0.5|c=240=½,1|
+Beef stir-fry with noodles|stir fry,stirfry|550,8,4,15,1.4,20,1.2,1.6,15,300|g0.5,m0.35,v0.5|c=240=½,1|
+Chicken risotto|risotto|600,6,4.5,19,1,40,0.4,0.6,3,280|g0.7,m0.2,v0.2|c=250=½,1|
+Fried rice||700,5,6,23,1.2,20,0.6,0.6,5,400|g0.8,v0.3,m0.1|c=200=¼,½,1|
+Sushi roll|sushi,hand roll|650,5,2,30,0.7,10,0.4,0.5,1,350|g1,m0.15|p=small piece/small pieces=25=1,4;p=hand roll/hand rolls=100=½,1|
+Rice paper rolls|rice paper roll,fresh spring roll|450,5,1.5,17,1.2,20,0.4,0.5,6,200|g0.5,m0.2,v0.4|p=roll/rolls=60=1,2|
+Dumplings, steamed|dumpling,gyoza,dim sum|850,9,8,22,1.5,25,1,1.2,2,450|g0.6,m0.4,v0.1|p=dumpling/dumplings=25=2,4,6|
+Tacos, beef|taco,nachos|900,10,10,15,2,90,1.3,2,5,350|g0.5,m0.4,v0.4,d0.2|p=taco/tacos=90=1,2|
+Burrito|burrito bowl|750,9,7,22,3,80,1.3,1.4,3,400|g0.8,m0.3,v0.3,d0.15|p=burrito/burritos=200=½,1|
+Burger, beef, in a bun|hamburger,burger|1050,13,11,24,1.5,80,2,2.5,2,450|g0.6,m0.6,v0.1|p=burger/burgers=150=½,1|
+Sandwich, ham and cheese|sandwich,sanga|1000,13,9,30,2.5,200,1.4,1.4,0,800|g1.5,d0.3|p=sandwich/sandwiches=120=½,1|
+Sandwich, egg and lettuce|sandwich,egg sandwich|900,10,9,26,3,70,1.5,1,2,350|g1.4,m0.4,v0.1|p=sandwich/sandwiches=130=½,1|
+Cheese toastie|toasted sandwich,jaffle|1200,14,15,28,3,350,1.4,1.8,0,650|g1.5,d0.9|p=toastie/toasties=100=½,1|
+Chicken noodle soup|soup|180,3,1,4,0.6,10,0.3,0.3,3,250|m0.1,v0.2,g0.1|c=250=½,1|
+Home-made pizza|pizza|1000,11,8,30,2,160,1,1.2,3,550|g1,d0.3,v0.1|p=slice/slices=80=½,1,2|
+Takeaway pizza|pizza|1050,10,10,30,2,150,1.2,1.2,2,650|g0|p=slice/slices=100=½,1,2|x
+Meat and vegetable puree (baby)|baby food,meat pouch,puree|300,4,2,6,1.3,15,0.9,1.1,2,30|m0.3,v0.6|t=15;x=1 frozen cube=20;x=1 pouch=120|
+Ham|deli meat,sliced meat|450,18,3,1,0,8,0.7,1.8,0,1100|m0|p=slice/slices=15=1,2|x
+Sausage, cooked|sausages,snag,frankfurt|1100,13,20,6,0.5,30,1.5,2,0,750|m0|p=thin sausage/thin sausages=40=½,1,2|xc
+Hot dog|frankfurt in bun|1050,10,14,22,1.2,60,1.2,1.2,0,700|m0|p=hot dog/hot dogs=110=½,1|xc
+Meat pie|pie,party pie|1100,8,15,25,1.3,20,1.2,1.5,0,450|m0|x=1 party pie=40;p=pie/pies=175=½,1|x
+Sausage roll||1300,8,20,25,1.3,25,1,1,0,550|m0|x=1 party sausage roll=30;p=sausage roll/sausage rolls=120=½,1|x
+Spring roll||1000,5,12,28,2,20,0.8,0.4,2,400|m0|p=spring roll/spring rolls=35=1,2|x
+Milk, full cream|milk,whole milk,cows milk|270,3.3,3.4,4.7,0,115,0.05,0.4,1,40|d0.4|l=30,60,125,150,250|
+Milk, reduced fat|lite milk,low fat milk,skim milk|210,3.6,1.3,5,0,125,0.05,0.4,1,45|d0.4|l=30,60,125,150,250|
+Flavoured milk|chocolate milk,strawberry milk|330,3.4,1.5,9.5,0,115,0.2,0.4,0,60|d0.4|l=125,250,300|x
+Milkshake|thickshake|450,3.5,3.5,15,0,120,0.1,0.4,0,60|d0.35|l=250,300|x
+Hot chocolate made with milk|milo,cocoa|350,3.5,3,10,0.5,115,0.4,0.5,0,50|d0.4|l=125,250|x
+Soy milk, calcium-fortified|soy milk,plant milk|250,3.2,3,4.7,0.5,120,0.4,0.3,0,40|d0.4|l=125,250|
+Oat milk, calcium-fortified|oat milk,almond milk,plant milk|200,1,1.5,6.5,0.8,120,0.1,0.1,0,40|d0.4|l=125,250|
+Rice milk, calcium-fortified|rice milk,plant milk|250,0.3,1,11,0,120,0.1,0.1,0,40|d0.4|l=125,250|
+Kefir|drinking yoghurt|250,3.3,2,5,0,120,0.1,0.4,0,45|d0.4|l=125,250|
+Toddler milk drink|toddler formula,growing up milk|280,1.8,2.9,7.6,0,90,1.1,0.8,10,30|d0.3|l=125,200,250|
+Yoghurt, plain|yogurt,natural yoghurt|370,5,4,5,0,180,0.1,0.6,1,60|d0.5|t=20;x=1 small tub (100 g)=100;c=250=½|
+Yoghurt, Greek|greek yogurt|500,6,9,4,0,120,0.1,0.5,0,40|d0.5|t=20;c=250=¼,½|
+Yoghurt, flavoured|yogurt,fruit yoghurt,yoghurt pouch|400,4.5,3,13,0,150,0.1,0.5,1,55|d0.5|x=1 kids pouch (70 g)=70;x=1 small tub (100 g)=100;c=250=½|
+Fromage frais|petit miam,kids dairy dessert|450,6,3,12,0,120,0.1,0.5,0,40|d0.4|x=1 tub (60 g)=60|
+Cheese, cheddar|cheese,tasty cheese|1700,25,33,0.1,0,750,0.2,3.5,0,650|d2.5|p=cube/cubes=10=1,2;x=2 tbsp grated=15;p=slice/slices=20=1,2|
+Cheese slice, processed|kraft singles,cheese slice|1250,18,22,5,0,600,0.3,2.5,0,1100|d2|p=slice/slices=21=1,2|
+Cheese stick|string cheese,cheese stringer|1250,23,22,1,0,600,0.2,3,0,600|d2.5|p=stick/sticks=20=1|
+Mozzarella|pizza cheese|1250,23,22,1,0,600,0.2,3,0,550|d2.5|x=2 tbsp grated=15;c=100=¼|
+Parmesan||1650,36,28,0,0,1100,0.5,3.5,0,1400|d2.5|t=6|
+Feta||1150,16,22,1,0,400,0.4,2,0,1100|d1|p=cube/cubes=10=2;t=15|
+Ricotta||600,9,10,2,0,200,0.3,1.2,0,150|d0.83|t=20;c=240=¼|
+Cottage cheese||420,12,4,3,0,80,0.1,0.5,0,350|d0.83|t=20;c=240=¼|
+Cream cheese|philadelphia|1200,7,30,3,0,90,0.1,0.6,0,350|d0|s=7;t=20|x
+Custard||420,3.5,3,14,0,120,0.1,0.4,0,60|d0.3|c=250=¼,½|
+Ice cream|gelato|800,3.5,10,22,0,120,0.1,0.4,0,70|d0|p=scoop/scoops=50=1,2|x
+Frozen yoghurt|froyo|600,3.5,3,25,0,120,0.2,0.4,0,60|d0|p=scoop/scoops=60=1|x
+Fruit smoothie with milk|smoothie|330,3.5,2.5,12,0.8,110,0.1,0.4,4,40|f0.25,d0.35|l=125,250|
+Breast milk|breastfeed,breastfeeding,feed|290,1,4.1,7,0,33,0.05,0.15,4,15||x=short feed (about 80 ml)=80;x=1 feed (about 150 ml)=155;x=long feed (about 200 ml)=205;l=60,120,180|i
+Infant formula (made up)|formula,bottle,follow-on formula|280,1.3,3.5,7.3,0,50,0.8,0.6,9,18||l=60,120,180,240|i
+Water|drink|0,0,0,0,0,0,0,0,0,0||l=125,250|
+Vegemite or yeast spread|vegemite,promite,marmite|730,26,1,13,7,70,4,4,0,3300||x=thin scrape=2;s=5|
+Butter|spread|3000,0.6,81,0.6,0,15,0,0,0,550||s=5|x
+Margarine spread|marg,spread|2600,0.3,70,0.5,0,10,0,0,0,400||s=5|
+Olive oil|oil,canola oil|3700,0,100,0,0,0,0,0,0,0||s=5;t=18|
+Cream|thickened cream|1400,2,35,3,0,60,0,0.2,0,30||t=15|x
+Sour cream||1100,3,26,4,0,80,0,0.3,0,40||t=20|x
+Mayonnaise|mayo,aioli|2400,1,60,6,0,10,0.3,0.1,0,600||s=5;t=15|x
+Gravy||200,1.5,2,6,0.2,10,0.2,0.1,0,500||t=20|x
+Soy sauce|tamari|250,7,0,6,0,20,2,0.4,0,5600||s=5|x
+Honey||1300,0.3,0,82,0,5,0.2,0.2,0,10||s=7|xh
+Jam|jelly spread|1100,0.4,0,65,1,10,0.3,0,5,15||s=7|x
+Chocolate hazelnut spread|nutella|2250,6,31,57,3,100,2,1,0,30||s=7;t=20|x
+Tomato sauce|ketchup|450,1.2,0.1,24,1,15,0.5,0.2,10,1000||s=7;t=20|x
+Hot chips|fries,chips|830,3,8,27,3,10,0.7,0.4,10,250||p=chip/chips=5=5,10;x=small serve=100|x
+Potato chips|crisps,chips|2200,6,33,50,4,20,1,0.6,15,600||p=chip/chips=2=5,10;x=small packet (19 g)=19|x
+Chocolate|choc|2200,7,30,58,2,220,1.5,1,0,80||p=square/squares=5=1,2,4;x=small bar=15|x
+Lollies|sweets,candy,gummies|1450,4,0.2,82,0,10,0.5,0,0,40||p=lolly/lollies=5=1,3,5|x
+Jelly|jelly dessert|270,1.5,0,15,0,2,0.1,0,0,30||c=240=¼,½|x
+Doughnut|donut|1600,6,18,48,1.5,50,1.2,0.5,0,300||p=doughnut/doughnuts=60=½,1|x
+Ice block|icy pole,ice pop|300,0,0,18,0,0,0,0,5,5||p=ice block/ice blocks=70=1|x
+Soft drink or cordial|soda,lemonade,cordial,cola|180,0,0,10.6,0,3,0,0,0,10||l=125,250,375|x`;
 const KEYS=['kj','p','fat','carb','fib','ca','fe','zn','vc','na'];
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const FOODS=RAW.split('\n').map(l=>{const [n,al,nu,gr,po,fl]=l.split('|');const v=nu.split(',').map(Number);const o={id:slug(n),n,al:(al||'').toLowerCase(),fl:fl||'',grp:{},por:[]};KEYS.forEach((k,i)=>o[k]=v[i]);(gr||'').split(',').forEach(x=>{const m=x.match(/^([vfgmd])([\d.]+)$/);if(m)o.grp[m[1]]=+m[2]});(po||'').split(',').forEach(x=>{const i=x.lastIndexOf(':');if(i>0)o.por.push([x.slice(0,i),+x.slice(i+1)])});return o});
+const FR={'¼':.25,'½':.5,'¾':.75},cnum=c=>FR[c]??parseFloat(c);
+function mlLabel(v){return v===125?'½ cup (125 ml)':v===250?'1 cup (250 ml)':v+' ml'}
+function parsePor(spec,o){const out=[];let best=null;const cand=(i,pr)=>{if(!best||pr<best[1])best=[i,pr]};
+  (spec||'').split(';').filter(Boolean).forEach(tok=>{const r=tok.split('='),k=r[0];
+    if(k==='p'){const [one,many]=r[1].split('/'),g=+r[2];(r[3]||'1').split(',').forEach(c=>{const n=cnum(c);out.push([c+' '+(n>1?many:one),Math.round(n*g)]);if(n===1)cand(out.length-1,1)})}
+    else if(k==='c'){const g=+r[1];(r[2]||'¼,½,1').split(',').forEach(c=>{out.push([c+' cup',Math.round(cnum(c)*g)]);if(c==='½')cand(out.length-1,2)})}
+    else if(k==='t'){const g=+r[1];out.push(['1 tbsp',g],['2 tbsp',2*g]);cand(out.length-2,4)}
+    else if(k==='s'){const g=+r[1];out.push(['1 tsp',g],['2 tsp',2*g]);cand(out.length-2,3)}
+    else if(k==='l'){o.liq=true;(r[1]||'125,250').split(',').forEach(v=>{v=+v;out.push([mlLabel(v),v]);if(v===125)cand(out.length-1,2)})}
+    else if(k==='g'){r[1].split(',').forEach(v=>{out.push([v+' g',+v]);if(+v===100)cand(out.length-1,5)})}
+    else if(k==='x'){out.push([r[1],+r[2]]);if(/^1 /.test(r[1]))cand(out.length-1,1.5)}});
+  if(!out.length)out.push(['100 g',100]);o.por=out;o.def=best?best[0]:Math.floor((out.length-1)/2)}
+const FOODS=RAW.split('\n').map(l=>{const [n,al,nu,gr,po,fl]=l.split('|');const v=nu.split(',').map(Number);const o={id:slug(n),n,al:(al||'').toLowerCase(),fl:fl||'',grp:{},liq:false};KEYS.forEach((k,i)=>o[k]=v[i]);(gr||'').split(',').forEach(x=>{const m=x.match(/^([vfgmd])([\d.]+)$/);if(m)o.grp[m[1]]=+m[2]});parsePor(po,o);return o});
 const FMAP=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 
 /* ---------- MEAL IDEAS ---------- tags: nutrients or food groups each idea helps; a = minimum age in months */
@@ -373,16 +499,85 @@ function targets(c){
   return {m,band,label,glabel,w,h:h*100,wEst:!c.weight,hEst:!c.height,kj:Math.round(kcal*4.184/10)*10,p:Math.round(T.pk*w*10)/10,fib:T.fib,ca:T.ca,fe:T.fe,zn:T.zn,vc:T.vc,na:T.na,G};
 }
 
+/* ---------- SETTINGS ---------- */
+const THEMES={tomato:['Tomato','#e2553a','#c2401f','#8f2f1d','#ff8a6a','#fff'],ocean:['Ocean','#1f6fb2','#1b5e96','#16466e','#7cb8f0','#fff'],berry:['Berry','#a3306f','#8a2560','#5e1a42','#f08cc0','#fff'],forest:['Forest','#2f7a4a','#246a3d','#1d4a2e','#7fcf98','#fff'],plum:['Plum','#5b3e96','#4d3385','#352461','#b8a2f0','#fff'],sunshine:['Sunshine','#f2b230','#a86500','#7a4f08','#ffc65a','#2b1d16']};
+const DEFMEALS=[{id:'b',n:'Breakfast'},{id:'l',n:'Lunch'},{id:'d',n:'Dinner'},{id:'s',n:'Snacks'}];
+function defSettings(){return {theme:'tomato',mode:'auto',meals:DEFMEALS.map(m=>({...m}))}}
+function normSettings(x){const d=defSettings();if(!x)return d;const s={theme:THEMES[x.theme]?x.theme:'tomato',mode:['auto','light','dark'].includes(x.mode)?x.mode:'auto',meals:Array.isArray(x.meals)&&x.meals.length?x.meals.filter(m=>m&&m.id&&m.n).map(m=>({id:String(m.id),n:String(m.n)})):d.meals};if(!s.meals.length)s.meals=d.meals;return s}
+function meals(){return S.settings.meals.map(m=>[m.id,m.n])}
+function mealName(id){const m=S.settings.meals.find(x=>x.id===id);return m?m.n:'Other'}
+const ROOT=document.documentElement,ORIG_THEME=ROOT.getAttribute('data-theme');
+function applyTheme(){const t=THEMES[S.settings.theme]||THEMES.tomato;[['--matL',1],['--accL',2],['--matD',3],['--accD',4],['--mInk',5]].forEach(([k,i])=>ROOT.style.setProperty(k,t[i]));
+  const md=S.settings.mode;if(md==='auto'){if(ORIG_THEME)ROOT.setAttribute('data-theme',ORIG_THEME);else ROOT.removeAttribute('data-theme')}else ROOT.setAttribute('data-theme',md)}
+function settingsSheet(){
+  openSheet(`<h2>Settings</h2>
+  <span class="lbl">Colour style</span><div class="chips" id="thm">${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="chip" data-th="${k}" aria-pressed="${S.settings.theme===k}"><span class="swatch" style="background:${t[1]}"></span>${t[0]}</button>`).join('')}</div>
+  <span class="lbl">Light or dark</span><div class="chips" id="mode">${[['auto','Match device'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" class="chip" data-md="${k}" aria-pressed="${S.settings.mode===k}">${l}</button>`).join('')}</div>
+  <span class="lbl">Meals</span><p class="note" style="margin:0 0 8px">Rename, reorder or add meals. Food already logged under a removed meal shows under “Other”.</p><div id="mealList"></div>
+  <div class="chips" id="mealAdd" style="margin-top:8px"></div>
+  <span class="lbl">Import and export</span>
+  <p class="note" style="margin:0 0 8px">Import meals from a spreadsheet saved as CSV. Columns: <b>date</b> (2026-12-10 or 10/12/2026), <b>child</b> (name as in the app), <b>meal</b> (e.g. Lunch, a new name adds that meal), <b>food</b> (name from the food list; close matches are found), <b>grams</b> (grams, or ml for drinks) and/or <b>portion</b> (e.g. “1 slice”).</p>
+  <div class="cols2"><button class="btn ghost" type="button" id="dlTpl">CSV template</button><button class="btn ghost" type="button" id="dlFoods">Food list</button></div>
+  <label class="btn wide filebtn" style="margin-top:10px">Import CSV file<input type="file" id="csvIn" accept=".csv,text/csv,text/plain" hidden></label>
+  <div id="impRes"></div>
+  <button class="btn ghost wide" type="button" id="dlLog" style="margin-top:10px">Export my log as CSV</button>
+  <p class="status" id="dlMsg"></p><div style="height:20px"></div>`,'Settings',true);
+  const save=()=>{persist('profile');saveLocal()};
+  const drawMeals=()=>{const ms=S.settings.meals;document.getElementById('mealList').innerHTML=ms.map((m,i)=>`<div class="mrow"><input class="field" data-mi="${i}" value="${esc(m.n)}" maxlength="24" aria-label="Meal name"><button type="button" class="x" data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" class="x" data-dn="${i}" aria-label="Move down" ${i<ms.length-1?'':'disabled'}>↓</button><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(m.n)}" ${ms.length>1?'':'disabled'}>×</button></div>`).join('');
+    const have=new Set(ms.map(m=>m.n.toLowerCase()));document.getElementById('mealAdd').innerHTML=['Morning tea','Afternoon tea','Supper'].filter(n=>!have.has(n.toLowerCase())).map(n=>`<button type="button" class="chip" data-addm="${n}">+ ${n}</button>`).join('')+`<button type="button" class="chip" data-addm="">+ Other meal</button>`};
+  drawMeals();
+  const ml=document.getElementById('mealList');
+  ml.addEventListener('change',e=>{const i=e.target.dataset.mi;if(i==null)return;const v=e.target.value.trim();if(v){S.settings.meals[+i].n=v;save()}else e.target.value=S.settings.meals[+i].n});
+  ml.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ms=S.settings.meals;
+    if(b.dataset.up){const i=+b.dataset.up;[ms[i-1],ms[i]]=[ms[i],ms[i-1]]}else if(b.dataset.dn){const i=+b.dataset.dn;[ms[i+1],ms[i]]=[ms[i],ms[i+1]]}else if(b.dataset.del){if(ms.length<2)return;ms.splice(+b.dataset.del,1)}else return;save();drawMeals()});
+  document.getElementById('mealAdd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.addm||'New meal';const ms=S.settings.meals;const m={id:'m'+Date.now().toString(36),n};
+    const pos={'morning tea':ms.findIndex(x=>x.id==='l'),'afternoon tea':ms.findIndex(x=>x.id==='d'),'supper':-1}[n.toLowerCase()];if(pos!=null&&pos>=0)ms.splice(pos,0,m);else ms.push(m);save();drawMeals();if(!b.dataset.addm){const ins=ml.querySelectorAll('input');const el=ins[ms.indexOf(m)];if(el){el.focus();el.select()}}});
+  document.getElementById('thm').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.settings.theme=b.dataset.th;document.querySelectorAll('#thm .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));applyTheme();save()});
+  document.getElementById('mode').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.settings.mode=b.dataset.md;document.querySelectorAll('#mode .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));applyTheme();save()});
+  document.getElementById('dlTpl').addEventListener('click',()=>{const kid=child()?child().name:'Mia';download('little-plates-template.csv',toCSV([['date','child','meal','food','grams','portion'],[today(),kid,'Breakfast','Wheat biscuit cereal','','2 biscuits'],[today(),kid,'Breakfast','Milk, full cream','125',''],[today(),kid,'Lunch','Wholemeal bread','70','2 slices'],[today(),kid,'Afternoon tea','Banana','','½ banana']]))});
+  document.getElementById('dlFoods').addEventListener('click',()=>download('little-plates-foods.csv',toCSV([['food','food_group','unit','usual_amounts','other_names']].concat(FOODS.map(f=>[f.n,Object.keys(f.grp).filter(k=>f.grp[k]>0).map(k=>GNAME[k]).join(' + ')||'other',f.liq?'ml':'g',f.por.map(p=>p[0]+' = '+p[1]+(f.liq?' ml':' g')).join('; '),f.al])))));
+  document.getElementById('dlLog').addEventListener('click',()=>{const rows=[['date','child','meal','food','grams','portion']];Object.keys(S.days).sort((a,b)=>a.slice(a.lastIndexOf('_')).localeCompare(b.slice(b.lastIndexOf('_')))).forEach(k=>{const [cid,date]=splitKey(k);const c=S.children.find(x=>x.id===cid);if(!c)return;S.days[k].forEach(it=>rows.push([date,c.name,mealName(it.meal),it.n,it.g,it.a&&!/^\d+(\.\d+)? (g|ml)$/.test(it.a)?it.a:'']))});download('little-plates-log.csv',toCSV(rows))});
+  document.getElementById('csvIn').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>previewImport(String(rd.result||''));rd.readAsText(file);e.target.value=''});
+}
+function toCSV(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')+'\r\n'}
+function parseCSV(t){const rows=[];let row=[],cur='',q=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+async function download(name,text){const msg=document.getElementById('dlMsg');try{const d=window.claude&&claude.use?await claude.use('downloads'):null;if(d){try{await d.save({filename:name,data:text});if(msg)msg.textContent=''}catch(e){if(msg)msg.textContent='Download was not saved.'}return}}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){if(msg)msg.textContent='This browser blocked the download.'}}
+function parseDate(s){s=(s||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return null}
+function matchFood(name){const n=norm(name);if(!n)return null;const all=allFoods();let f=all.find(x=>norm(x.n)===n);if(f)return {f,exact:true};f=all.find(x=>x.al.split(',').some(a=>norm(a)===n));if(f)return {f,exact:false};const r=search(name,'');return r.length?{f:r[0],exact:false}:null}
+let IMP=null;
+function previewImport(text){
+  const box=document.getElementById('impRes');const rows=parseCSV(text);if(!rows.length){box.innerHTML='<div class="warnbox">That file looks empty.</div>';return}
+  const h=rows[0].map(x=>norm(x));const col=k=>h.indexOf(k);const ci={date:col('date'),child:col('child'),meal:col('meal'),food:col('food'),grams:h.findIndex(x=>x==='grams'||x==='ml'||x==='amount'),portion:col('portion')};
+  if(ci.date<0||ci.food<0){box.innerHTML='<div class="warnbox">The first row needs column names, including at least <b>date</b> and <b>food</b>. Download the CSV template to see the layout.</div>';return}
+  const items=[],skip=[],fuzzy=new Map(),newMeals=new Map();
+  rows.slice(1).forEach((r,ix)=>{const line=ix+2,get=k=>ci[k]>=0?(r[ci[k]]||'').trim():'';
+    const date=parseDate(get('date'));if(!date){skip.push(`row ${line}: date “${get('date')}” not recognised`);return}
+    const cn=get('child');let c=cn?S.children.find(x=>x.name.trim().toLowerCase()===cn.toLowerCase()):(S.children.length===1?S.children[0]:null);if(!c){skip.push(`row ${line}: ${cn?`no child called “${cn}”`:'child missing'}`);return}
+    const mn=get('meal')||'Snacks';let mid=(S.settings.meals.find(m=>m.n.toLowerCase()===mn.toLowerCase())||{}).id;if(!mid){const k=mn.toLowerCase();if(!newMeals.has(k))newMeals.set(k,{id:'m'+Date.now().toString(36)+newMeals.size,n:mn});mid=newMeals.get(k).id}
+    const fm=matchFood(get('food'));if(!fm){skip.push(`row ${line}: no food like “${get('food')}”`);return}
+    if(!fm.exact)fuzzy.set(get('food'),fm.f.n);
+    const f=fm.f,pl=get('portion'),gv=parseFloat(get('grams').replace(/[^\d.]/g,''));let g,a;const p=pl&&f.por.find(x=>x[0].toLowerCase()===pl.toLowerCase());
+    if(gv>0){g=Math.round(gv);a=p&&p[1]===g?p[0]:(pl||g+' '+(f.liq?'ml':'g'))}else if(p){g=p[1];a=p[0]}else{const d=f.por[f.def]||['100 g',100];g=d[1];a=d[0]}
+    items.push({cid:c.id,date,it:{id:newId()+items.length,meal:mid,f:f.id,n:f.n,g,a,t:Date.now()}})});
+  const days=new Set(items.map(x=>x.cid+'_'+x.date)).size;
+  IMP={items,newMeals:[...newMeals.values()]};
+  box.innerHTML=`<div class="preview"><b>${items.length} food${items.length===1?'':'s'} ready to import</b> across ${days} day${days===1?'':'s'}.${IMP.newMeals.length?`<br>New meals: ${esc(IMP.newMeals.map(m=>m.n).join(', '))}.`:''}
+  ${fuzzy.size?`<br><span class="note">Matched: ${esc([...fuzzy].slice(0,8).map(([a,b])=>`“${a}” → ${b}`).join('; '))}${fuzzy.size>8?'…':''}</span>`:''}
+  ${skip.length?`<br><span class="note">Skipped ${skip.length}: ${esc(skip.slice(0,6).join('; '))}${skip.length>6?'…':''}</span>`:''}</div>${items.length?'<button class="btn wide" type="button" id="doImp">Import now</button>':''}`;
+  const b=document.getElementById('doImp');if(b)b.addEventListener('click',()=>{if(!IMP)return;IMP.newMeals.forEach(m=>S.settings.meals.push(m));const touched=new Set();IMP.items.forEach(x=>{const k=x.cid+'_'+x.date;(S.days[k]=S.days[k]||[]).push(x.it);touched.add(k)});touched.forEach(k=>persist('d_'+k));persist('profile');const n=IMP.items.length;IMP=null;closeSheet();render();toastMsg('Imported '+n+' foods')});
+}
+
 /* ---------- STATE & STORAGE ---------- */
 const LS='littleplates.v1';
-const S={children:[],custom:[],days:{},sel:null,tab:'today',date:today(),mode:'loading'};
+const S={children:[],custom:[],days:{},sel:null,tab:'today',date:today(),mode:'loading',settings:defSettings()};
 let db=null,uid=null;const pend={},inflight={};
 function today(){return ymd(new Date())}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
 function dkey(cid,date){return 'd_'+cid+'_'+date}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({children:S.children,custom:S.custom,days:S.days,sel:S.sel}))}catch(e){}}
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.children=j.children||[];S.custom=j.custom||[];S.days=j.days||{};S.sel=j.sel||null}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({children:S.children,custom:S.custom,days:S.days,sel:S.sel,settings:S.settings}))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.children=j.children||[];S.custom=j.custom||[];S.days=j.days||{};S.sel=j.sel||null;S.settings=normSettings(j.settings)}}catch(e){}}
 function persist(docId){
   saveLocal();
   if(S.mode!=='cloud'||!db)return;
@@ -393,7 +588,7 @@ async function flush(docId){
   inflight[docId]=true;
   try{
     const ref=db.collection('data/users/'+uid).doc(docId);
-    if(docId==='profile')await ref.set({children:S.children,custom:S.custom,v:1});
+    if(docId==='profile')await ref.set({children:S.children,custom:S.custom,settings:S.settings,v:1});
     else{const it=S.days[docId.slice(2)]||[];const [cid,date]=splitKey(docId.slice(2));if(it.length)await ref.set({type:'day',childId:cid,date,items:it});else await ref.delete()}
   }catch(e){toastMsg('Could not save to your account just now. It is kept on this device.')}
   inflight[docId]=false;
@@ -402,7 +597,7 @@ function splitKey(k){const i=k.lastIndexOf('_');return [k.slice(0,i),k.slice(i+1
 function dayItems(cid,date){return S.days[cid+'_'+date]||[]}
 function setDay(cid,date,items){const k=cid+'_'+date;if(items.length)S.days[k]=items;else delete S.days[k];persist('d_'+k)}
 async function boot(){
-  loadLocal();
+  loadLocal();applyTheme();
   let done=false;
   const timer=setTimeout(()=>{if(!done){done=true;S.mode='local';fixSel();render()}},10000);
   try{
@@ -418,7 +613,7 @@ async function boot(){
     db=d;uid=id;S.mode='cloud';
     const days={};
     for(const s of snaps.docs){const x=s.data();if(x&&x.type==='day'&&x.childId&&x.date)days[x.childId+'_'+x.date]=(x.items||[]).map(i=>({...i}))}
-    if(prof.exists){const p=prof.data();S.children=(p.children||[]).map(c=>({...c}));S.custom=(p.custom||[]).map(c=>({...c}));S.days=days}
+    if(prof.exists){const p=prof.data();S.children=(p.children||[]).map(c=>({...c}));S.custom=(p.custom||[]).map(c=>({...c}));if(p.settings)S.settings=normSettings(JSON.parse(JSON.stringify(p.settings)));applyTheme();S.days=days}
     else if(S.children.length){ /* first time signed in: move this device's log into the account */
       for(const k of Object.keys(S.days))persist('d_'+k);persist('profile');
     }else S.days=days;
@@ -462,7 +657,6 @@ function groupRows(t,tot,days){
   if(!t.G)return GROUPS.map(g=>`<div class="grow"><span>${g[1]}</span><div class="bar"><i style="width:${tot.grp[g[0]]>0?100:0}%;background:var(--${g[0]})"></i></div><span class="num">${tot.grp[g[0]]>0?'tried':'–'}</span></div>`).join('');
   return GROUPS.map(g=>{const have=tot.grp[g[0]]/(days||1),need=t.G[g[0]];return `<div class="grow"><span>${g[1]}</span><div class="bar"><i style="width:${Math.min(100,have/need*100)}%;background:var(--${g[0]})"></i></div><span class="num">${fmtS(have)} / ${fmtS(need)}</span></div>`}).join('');
 }
-const MEALS=[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['s','Snacks']];
 function renderToday(c,t){
   const items=dayItems(c.id,S.date),tot=totals(items);
   const ratios={};GROUPS.forEach(g=>ratios[g[0]]=t.G?tot.grp[g[0]]/t.G[g[0]]:(tot.grp[g[0]]>0?1:0));
@@ -472,7 +666,7 @@ function renderToday(c,t){
   V.innerHTML=`<div class="datebar"><button class="icon" data-act="prev" aria-label="Previous day">‹</button><h1>${isToday?'Today':esc(dl)}</h1><button class="icon" data-act="next" aria-label="Next day" ${isToday?'disabled style="opacity:.3"':''}>›</button></div>
   <p class="sub" style="text-align:center">${isToday?esc(dl)+' · ':''}${esc(c.name)}, ${ageText(t.m)}</p>
   <div class="card platewrap"><div class="plate">${plateSVG(ratios)}</div><div><h2 style="font-size:17px;margin-bottom:8px">${t.G?'Serves so far':'Food groups tried'}</h2><div class="rows">${groupRows(t,tot,1)}</div><p class="note" style="margin:10px 0 0">${t.G?`Targets for ${esc(t.glabel)}, Australian Dietary Guidelines.`:'Under 12 months: offer iron-rich foods first, then a variety from every group, alongside breast milk or formula.'}</p></div></div>
-  ${MEALS.map(([k,nm])=>{const its=items.map((it,i)=>[it,i]).filter(([it])=>it.meal===k);const yk=yest.filter(it=>it.meal===k);return `<section class="card meal"><header><h2>${nm}</h2>${!its.length&&yk.length?`<button class="mini" data-act="copy" data-meal="${k}">Same as yesterday</button>`:''}</header><ul>${its.map(([it,i])=>{const f=food(it.f);const col=f?Object.keys(f.grp).sort((a,b)=>f.grp[b]-f.grp[a])[0]:null;return `<li><button data-act="edit" data-i="${i}"><span class="dot" style="background:${col&&f.grp[col]>0?`var(--${col})`:'var(--line)'}"></span><span class="nm">${esc(it.n)}</span><span class="amt">${esc(it.a||it.g+' g')}</span></button></li>`}).join('')}</ul><button class="add" data-act="add" data-meal="${k}">+ Add to ${nm.toLowerCase()}</button></section>`}).join('')}
+  ${meals().concat(items.some(it=>!S.settings.meals.find(m=>m.id===it.meal))?[['__other','Other']]:[]).map(([k,nm])=>{const known=k!=='__other';const its=items.map((it,i)=>[it,i]).filter(([it])=>known?it.meal===k:!S.settings.meals.find(m=>m.id===it.meal));const yk=known?yest.filter(it=>it.meal===k):[];return `<section class="card meal"><header><h2>${esc(nm)}</h2>${!its.length&&yk.length?`<button class="mini" data-act="copy" data-meal="${k}">Same as yesterday</button>`:''}</header><ul>${its.map(([it,i])=>{const f=food(it.f);const col=f?Object.keys(f.grp).sort((a,b)=>f.grp[b]-f.grp[a])[0]:null;return `<li><button data-act="edit" data-i="${i}"><span class="dot" style="background:${col&&f.grp[col]>0?`var(--${col})`:'var(--line)'}"></span><span class="nm">${esc(it.n)}</span><span class="amt">${esc(it.a||it.g+' g')}</span></button></li>`}).join('')}</ul>${known?`<button class="add" data-act="add" data-meal="${k}">+ Add to ${esc(nm.toLowerCase())}</button>`:'<div style="height:8px"></div>'}</section>`}).join('')}
   <div class="card"><h2 style="font-size:17px">Week check</h2><div class="progress">${Array.from({length:7},(_,i)=>`<i class="${i<nLogged?'on':''}"></i>`).join('')}</div><p class="note" style="margin:0">${nLogged>=7?'You have a week of meals logged. <button class="mini" data-act="tab" data-tab="week">See the week check</button>':`${nLogged} of 7 days logged. The week check unlocks after 7 days.`}</p></div>
   ${storageNote()}`;
 }
@@ -505,13 +699,20 @@ function renderWeek(c,t){
   ${naHigh?`<div class="warnbox">Sodium averages ${fmt(avg.na)} mg a day, above the upper limit of ${fmt(t.na)} mg for this age. Swap some processed meats, salty snacks and sauces for fresh foods.</div>`:''}
   ${tot.x/n>=1?`<div class="warnbox">About ${fmtS(tot.x/n)} serves a day of “sometimes” foods (sweets, chips, processed meats, juice). These can crowd out the five food groups.</div>`:''}
   <div class="card"><h2 style="font-size:17px">Daily averages</h2>${res.map(row).join('')}
-  <details style="margin-top:8px"><summary>More detail</summary><p class="note">Estimated weight ${fmt(t.w,1)} kg${t.wEst?' (typical for age)':''}, height ${fmt(t.h)} cm${t.hEst?' (typical for age)':''}. Energy need is an estimate for a moderately active child. Nutrient targets are Australian NRVs for ${esc(t.label)}${t.band==='inf'?' (adequate intakes, including milk)':''}. Protein target is ${t.band==='inf'?'1.6':t.band==='1-3'?'1.08':t.band==='4-8'?'0.91':'about 0.9'} g per kg body weight.</p>${macro?`<p class="note">Energy from protein ${fmt(macro.p)}%, fat ${fmt(macro.f)}%, carbohydrate ${fmt(macro.c)}%. ${t.m>=48?'Guide for children: fat 20–35%, carbohydrate 45–65%, protein 15–25%.':'Young children need fat for growth and brain development, so there is no fat limit before age 2, and full-cream milk is recommended from 12 months to 2 years.'}</p>`:''}<p class="note">Sodium ${fmt(avg.na)} mg a day${t.na?`, upper limit ${fmt(t.na)} mg`:'. Babies don’t need added salt'}.</p></details></div>
-  <p class="note">General guidance from Australian guidelines, not medical advice. Check with your GP, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p>`;
+  <details style="margin-top:8px"><summary>More detail</summary>${ironNote(c,t,days,avg)}<p class="note">Estimated weight ${fmt(t.w,1)} kg${t.wEst?' (typical for age)':''}, height ${fmt(t.h)} cm${t.hEst?' (typical for age)':''}. Energy need is an estimate for a moderately active child. Nutrient targets are Australian NRVs for ${esc(t.label)}${t.band==='inf'?' (adequate intakes, including milk)':''}. Protein target is ${t.band==='inf'?'1.6':t.band==='1-3'?'1.08':t.band==='4-8'?'0.91':'about 0.9'} g per kg body weight.</p>${macro?`<p class="note">Energy from protein ${fmt(macro.p)}%, fat ${fmt(macro.f)}%, carbohydrate ${fmt(macro.c)}%. ${t.m>=48?'Guide for children: fat 20–35%, carbohydrate 45–65%, protein 15–25%.':'Young children need fat for growth and brain development, so there is no fat limit before age 2, and full-cream milk is recommended from 12 months to 2 years.'}</p>`:''}<p class="note">Sodium ${fmt(avg.na)} mg a day${t.na?`, upper limit ${fmt(t.na)} mg`:'. Babies don’t need added salt'}.</p></details></div>
+  <p class="note">General guidance from Australian guidelines, not medical advice. Check with your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p>`;
+}
+function ironNote(c,t,days,avg){
+  const src={};days.forEach(d=>dayItems(c.id,d).forEach(it=>{const f=food(it.f);if(f&&f.fe>0)src[f.n]=(src[f.n]||0)+f.fe*it.g/100}));
+  const top=Object.entries(src).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,v])=>`${n} (${fmt(v/days.length,1)} mg a day)`);
+  const pct=Math.round(avg.fe/t.fe*100);
+  return `<div class="preview" style="margin-top:0"><b>Iron, the one to watch.</b> Target ${fmt(t.fe,1)} mg a day, the Nutrient Reference Value ${t.band==='inf'?'(recommended intake)':'(recommended dietary intake)'} for ${esc(t.label)}. Logged average ${fmt(avg.fe,1)} mg a day, ${pct}% of target.${top.length?` Main sources this week: ${esc(listJoin(top))}.`:''}
+  <br><span class="note">${t.band==='inf'?'From around 6 months babies need iron from food, because the iron they were born with runs low and breast milk has little. Iron-rich foods should be among the first foods offered. ':''}Iron from red meat, chicken and fish is absorbed best. Iron from legumes, eggs, leafy greens and fortified cereals is absorbed better when eaten with vitamin C foods such as fruit, capsicum or broccoli.${t.m>=12&&t.m<60?' Large amounts of cow’s milk can fill toddlers up and crowd out iron-rich foods; around 500 ml a day is the usual suggested maximum.':''} Signs of low iron include tiredness and paleness; a doctor can check with a blood test.</span></div>`;
 }
 function listJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 function okForAge(f,m){if(f.fl.includes('h')&&m<12)return false;if(f.fl.includes('c')&&m<60&&/nuts|popcorn/i.test(f.n))return false;return !f.fl.includes('x')&&!f.fl.includes('i')&&f.na<900}
 function bestFoods(k,isGroup,m){
-  return FOODS.filter(f=>okForAge(f,m)).map(f=>{const g=(f.por[Math.floor(f.por.length/2)]||['50 g',50]);const val=isGroup?(f.grp[k]||0)*g[1]/100:f[k]*g[1]/100;const share=isGroup?val:val;return {f,g,val,share}}).filter(x=>x.val>0&&(isGroup?Object.keys(x.f.grp).length===1:true)).sort((a,b)=>b.val-a.val).slice(0,5);
+  return FOODS.filter(f=>okForAge(f,m)).map(f=>{const g=(f.por[f.def]||['100 g',100]);const val=isGroup?(f.grp[k]||0)*g[1]/100:f[k]*g[1]/100;const share=isGroup?val:val;return {f,g,val,share}}).filter(x=>x.val>0&&(isGroup?Object.keys(x.f.grp).length===1:true)).sort((a,b)=>b.val-a.val).slice(0,5);
 }
 function gapCard(g,t,seen){
   const isG=g.kind==='g';const best=bestFoods(g.k,isG,t.m);
@@ -534,15 +735,20 @@ function renderAbout(){
   <p><b>Nutrients:</b> <a href="https://www.eatforhealth.gov.au/nutrient-reference-values" target="_blank" rel="noopener">Nutrient Reference Values for Australia and New Zealand</a> (RDI or adequate intake for the age group). Energy uses the NRV equations with weight and height.</p>
   <p><b>Food values:</b> typical values per 100 g rounded from the <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">Australian Food Composition Database (FSANZ)</a>. Brands and recipes vary.</p>
   <p><b>Estimated weight and height:</b> WHO growth standard medians to age 2 and CDC medians after, as used on Australian growth charts.</p></div>
+  <div class="card"><h2 style="font-size:17px">What is from the standards, and what is estimated</h2>
+  <p><b>From the standards:</b> food group serve targets and serve sizes (Australian Dietary Guidelines), nutrient targets for protein, fibre, calcium, iron, zinc and vitamin C, the sodium upper limit, the energy and macronutrient guidance, the 600 kJ “sometimes food” serve, and the safety reminders below.</p>
+  <p><b>Our estimates and choices:</b> the nutrition values of foods (typical values, not the official database), how mixed dishes split into food groups, the usual amounts, the “on track / a bit low / low” cut-offs (90% and 70% of target), averaging the last 7 logged days, the energy warning below 75%, the foods and meal ideas suggested, weight and height when not entered (growth chart medians), and averaging boy and girl targets when sex is not set. Where a guideline gives a range of serves, we use the lower number.</p></div>
   <div class="card"><h2 style="font-size:17px">Safety reminders</h2><ul style="margin:0;padding-left:20px"><li>No honey before 12 months.</li><li>No whole nuts, popcorn or hard raw pieces before 5 years; quarter grapes and cherry tomatoes.</li><li>Cow’s milk as a main drink from 12 months; full cream until 2 years.</li><li>Offer common allergy foods, including smooth peanut butter and egg, in the first year (ASCIA advice).</li></ul></div>
-  <div class="card"><p style="margin:0">This app gives general guidance, not medical advice. Talk to your GP, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div>
-  ${storageNote()}<p class="status">Version 2</p>`;
+  <div class="card"><p style="margin:0">This app gives general guidance, not medical advice. Talk to your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div>
+  ${storageNote()}<p class="status">Version 3</p>`;
 }
 
 /* ---------- SHEETS ---------- */
 const sheet=document.getElementById('sheet'),sbg=document.getElementById('sheetBg'),SB=document.getElementById('sheetBody');
 let lastFocus=null;
-function openSheet(html,label){lastFocus=document.activeElement;SB.innerHTML=html;sheet.setAttribute('aria-label',label||'Details');sheet.classList.add('open');sbg.classList.add('open');sheet.scrollTop=0}
+function fitSheet(){const vv=window.visualViewport,h=vv?vv.height:window.innerHeight,top=vv?vv.offsetTop:0;const gap=Math.min(48,h*0.06);if(sheet.dataset.tall){sheet.style.top=(top+gap)+'px';sheet.style.bottom='auto';sheet.style.height=(h-gap)+'px';sheet.style.maxHeight=''}else{sheet.style.top='auto';sheet.style.bottom=Math.max(0,window.innerHeight-top-h)+'px';sheet.style.height='auto';sheet.style.maxHeight=(h-gap)+'px'}}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(sheet.classList.contains('open'))fitSheet()});visualViewport.addEventListener('scroll',()=>{if(sheet.classList.contains('open'))fitSheet()})}
+function openSheet(html,label,tall){lastFocus=document.activeElement;SB.innerHTML=html;if(tall)sheet.dataset.tall='1';else delete sheet.dataset.tall;sheet.setAttribute('aria-label',label||'Details');fitSheet();sheet.classList.add('open');sbg.classList.add('open');sheet.scrollTop=0}
 function closeSheet(){sheet.classList.remove('open');sbg.classList.remove('open');SB.innerHTML='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
 sbg.addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
@@ -588,9 +794,9 @@ function pastMeals(meal){
   return out.slice(0,4);
 }
 function addSheet(meal){
-  const nm=MEALS.find(m=>m[0]===meal)[1].toLowerCase();
+  const nm=esc(mealName(meal).toLowerCase());
   const tray=[];
-  openSheet(`<h2>Add to ${nm}</h2><input class="search" id="q" type="search" placeholder="Search foods, e.g. banana" autocomplete="off" autocapitalize="none" enterkeyhint="search" aria-label="Search foods"><p class="note" style="margin:6px 0 0">Tap a food to choose the amount, or tap + to build a meal from several foods.</p><ul class="sugs" id="sugs"></ul><div class="tray" id="tray" hidden></div>`,'Add food');
+  openSheet(`<h2>Add to ${nm}</h2><input class="search" id="q" type="search" placeholder="Search foods, e.g. banana" autocomplete="off" autocapitalize="none" enterkeyhint="search" aria-label="Search foods"><p class="note" style="margin:6px 0 0">Tap a food to choose the amount, or tap + to build a meal from several foods.</p><ul class="sugs" id="sugs"></ul><div class="tray" id="tray" hidden></div>`,'Add food',true);
   const q=document.getElementById('q'),ul=document.getElementById('sugs'),tr=document.getElementById('tray');
   const row=(f,attrs,inner)=>`<li class="srow"><button class="pick" ${attrs}>${inner}</button><button class="plus" ${attrs.replace('data-','data-p')} aria-label="Add ${esc(f.n)} to this meal">+</button></li>`;
   let rec=[],past=[];
@@ -602,22 +808,22 @@ function addSheet(meal){
     const res=search(v,meal);ul.innerHTML=res.map(f=>row(f,`data-f="${esc(f.id)}"`,`<span class="dot" style="background:${dotFor(f)}"></span><span class="nm">${hl(f.n,v)}</span>${f.custom?'<span class="hint">my food</span>':f.fl.includes('h')&&m<12?'<span class="hint">not before 12 mo</span>':''}`)).join('')+`<li><button data-custom="1"><span class="nm">Can’t find it? Add “${esc(v.trim())}” as my own food</span></button></li>`};
   const QS=[0.5,1,1.5,2,3],qn=v=>v===0.5?'½':v===1.5?'1½':String(v);
   const drawTray=()=>{tr.hidden=!tray.length;if(!tray.length)return;
-    tr.innerHTML=`<div class="lbl" style="margin-top:0">Your ${nm} (${tray.length})</div>`+tray.map((t,i)=>`<div class="titem"><span class="nm">${esc(t.f.n)}</span><select aria-label="Amount of ${esc(t.f.n)}" data-ti="${i}" data-k="o">${t.opts.map((o,j)=>`<option value="${j}" ${j===t.oi?'selected':''}>${esc(o[0])}</option>`).join('')}</select><select aria-label="How many" data-ti="${i}" data-k="q">${QS.map(v=>`<option value="${v}" ${v===t.q?'selected':''}>× ${qn(v)}</option>`).join('')}</select><button class="x" data-rm="${i}" aria-label="Remove ${esc(t.f.n)}">×</button></div>`).join('')+`<button class="btn wide" id="addAll">Add ${tray.length} food${tray.length>1?'s':''} to ${nm}</button>`};
-  const pushTray=(f,first)=>{const opts=f.por.map(p=>[p[0],p[1]]);let oi=Math.min(1,opts.length-1);if(first){opts.unshift(first);oi=0}if(!opts.length){opts.push(['100 g',100]);oi=0}tray.push({f,opts,oi:Math.max(0,oi),q:1});drawTray();toastMsg(f.n+' added to the meal')};
+    tr.innerHTML=`<div class="lbl" style="margin-top:0">Your ${nm} (${tray.length})</div>`+tray.map((t,i)=>`<div class="titem"><span class="nm">${esc(t.f.n)}</span><select aria-label="Amount of ${esc(t.f.n)}" data-ti="${i}" data-k="o">${t.opts.map((o,j)=>`<option value="${j}" ${j===t.oi?'selected':''}>${esc(o[0])}</option>`).join('')}</select><button class="x" data-rm="${i}" aria-label="Remove ${esc(t.f.n)}">×</button></div>`).join('')+`<button class="btn wide" id="addAll">Add ${tray.length} food${tray.length>1?'s':''} to ${nm}</button>`};
+  const pushTray=(f,first)=>{const opts=f.por.map(p=>[p[0],p[1]]);let oi=f.def||0;if(first){opts.unshift(first);oi=0}if(!opts.length){opts.push(['100 g',100]);oi=0}tray.push({f,opts,oi:Math.max(0,oi),q:1});drawTray();};
   q.addEventListener('input',draw);
   ul.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.past!=null){const its=past[+b.dataset.past];const cur=dayItems(S.sel,S.date).slice();its.forEach(i=>cur.push({id:newId(),meal,f:i.f,n:i.n,g:i.g,a:i.a,t:Date.now()}));setDay(S.sel,S.date,cur);closeSheet();render();toastMsg('Added '+its.length+' foods');return}
+    if(b.dataset.past!=null){const its=past[+b.dataset.past];const cur=dayItems(S.sel,S.date).slice();its.forEach(i=>cur.push({id:newId(),meal,f:i.f,n:i.n,g:i.g,a:i.a,t:Date.now()}));setDay(S.sel,S.date,cur);closeSheet();render();;return}
     if(b.dataset.prec!=null){const r=rec[+b.dataset.prec].it;return pushTray(food(r.f),[r.a||r.g+' g',r.g])}
     if(b.dataset.pf)return pushTray(food(b.dataset.pf));
     if(tray.length&&(b.dataset.rec!=null||b.dataset.f)){if(b.dataset.rec!=null){const r=rec[+b.dataset.rec].it;return pushTray(food(r.f),[r.a||r.g+' g',r.g])}return pushTray(food(b.dataset.f))}
-    if(b.dataset.rec!=null){const r=rec[+b.dataset.rec].it;addItem(meal,{f:r.f,n:r.n,g:r.g,a:r.a});closeSheet();toastMsg('Added '+r.n);return}
+    if(b.dataset.rec!=null){const r=rec[+b.dataset.rec].it;addItem(meal,{f:r.f,n:r.n,g:r.g,a:r.a});closeSheet();return}
     if(b.dataset.f)return amountSheet(meal,food(b.dataset.f));
     if(b.dataset.custom)return customSheet(meal,q.value.trim());
   });
   tr.addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const t=tray[+s.dataset.ti];if(s.dataset.k==='o')t.oi=+s.value;else t.q=+s.value});
   tr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.rm!=null){tray.splice(+b.dataset.rm,1);drawTray();return}
-    if(b.id==='addAll'){const cur=dayItems(S.sel,S.date).slice();tray.forEach(t=>{const o=t.opts[t.oi];cur.push({id:newId(),meal,f:t.f.id,n:t.f.n,g:Math.round(o[1]*t.q),a:t.q===1?o[0]:qn(t.q)+' × '+o[0],t:Date.now()})});setDay(S.sel,S.date,cur);closeSheet();render();toastMsg('Added '+tray.length+' foods')}
+    if(b.id==='addAll'){const cur=dayItems(S.sel,S.date).slice();tray.forEach(t=>{const o=t.opts[t.oi];cur.push({id:newId(),meal,f:t.f.id,n:t.f.n,g:Math.round(o[1]*t.q),a:t.q===1?o[0]:qn(t.q)+' × '+o[0],t:Date.now()})});setDay(S.sel,S.date,cur);closeSheet();render();}
   });
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.blur()}});
   draw();
@@ -625,32 +831,29 @@ function addSheet(meal){
 function newId(){return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 function popular(m){const ids=m<12?['baby-rice-cereal-iron-fortified-made-up','banana','pumpkin-cooked','beef-mince-cooked','yoghurt-plain','egg-boiled-or-poached','avocado','breast-milk','infant-formula-made-up','wheat-biscuit-cereal']:['wheat-biscuit-cereal','banana','apple','milk-full-cream','wholemeal-bread','cheese-cheddar','yoghurt-flavoured','pasta-cooked','chicken-breast-cooked','broccoli-cooked','carrot-cooked','egg-boiled-or-poached'];return ids.map(i=>FMAP[i]).filter(Boolean)}
 function amountSheet(meal,f,editIdx){
-  const items=dayItems(S.sel,S.date);const cur=editIdx!=null?items[editIdx]:null;
-  let base=cur?cur.g:(f.por[Math.min(1,f.por.length-1)]||['',50])[1],label=cur?cur.a:(f.por[Math.min(1,f.por.length-1)]||[''])[0],qty=1;
-  if(cur&&cur.a){const m=cur.a.match(/^(\d+(?:\.\d+)?|½|1½) × (.+)$/);if(m){qty=m[1]==='½'?0.5:m[1]==='1½'?1.5:+m[1];label=m[2];base=cur.g/qty}}
+  const items=dayItems(S.sel,S.date);const cur=editIdx!=null?items[editIdx]:null;const u=f.liq?'ml':'g';
+  let sel=cur?f.por.findIndex(p=>p[0]===cur.a&&p[1]===cur.g):f.def,manual=!!cur&&sel<0;
   const m=targets(child()).m;
   openSheet(`<h2>${esc(f.n)}</h2>${f.fl.includes('h')&&m<12?'<div class="warnbox">Honey isn’t recommended before 12 months.</div>':''}${f.fl.includes('c')&&m<60?'<div class="warnbox">Choking risk under 5: serve soft, grated, cooked or cut small. No whole nuts.</div>':''}
-  ${f.por.length?`<span class="lbl">Usual amount</span><div class="chips" id="por">${f.por.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${p[0]===label}">${esc(p[0])}</button>`).join('')}</div>`:''}
-  <span class="lbl">How many</span><div class="chips" id="qty">${[0.5,1,1.5,2,3].map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${v===qty}">${v===0.5?'½':v===1.5?'1½':v}</button>`).join('')}</div>
-  <label class="lbl" for="gr">Or grams (or ml)</label><div class="gramsrow"><input class="field" id="gr" type="number" inputmode="decimal" min="1" max="2000" step="1"><span>g</span></div>
+  <span class="lbl">How much?</span><div class="chips" id="por">${f.por.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${!manual&&i===sel}">${esc(p[0])}</button>`).join('')}</div>
+  <label class="lbl" for="gr">Other amount</label><div class="gramsrow"><input class="field" id="gr" type="number" inputmode="decimal" min="1" max="3000" step="1" value="${cur?cur.g:(f.por[sel]||['',100])[1]}"><span>${u}</span></div>
   <div class="preview" id="pv"></div>
-  <button class="btn wide" id="save">${cur?'Save':'Add to '+MEALS.find(x=>x[0]===meal)[1].toLowerCase()}</button>
-  ${cur?'<button class="btn ghost wide" id="del" style="margin-top:8px">Remove from log</button>':''}`,'Choose amount');
-  const gr=document.getElementById('gr');let manual=false;
-  const grams=()=>manual?(+gr.value||0):Math.round(base*qty);
-  const upd=()=>{if(!manual)gr.value=grams();const g=grams(),r=g/100;const parts=[];for(const k in f.grp)if(f.grp[k]>0)parts.push(`${fmtS(f.grp[k]*r)} serve ${GNAME[k].toLowerCase()}`);document.getElementById('pv').innerHTML=`<b>${g} g</b>${parts.length?' ≈ '+esc(parts.join(', ')):''}<br><span class="note">${fmt(f.kj*r)} kJ · ${fmt(f.p*r,1)} g protein · ${fmt(f.fe*r,1)} mg iron · ${fmt(f.ca*r)} mg calcium</span>`};
-  const por=document.getElementById('por');if(por)por.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=f.por[+b.dataset.i];base=p[1];label=p[0];manual=false;por.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
-  document.getElementById('qty').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;qty=+b.dataset.v;manual=false;document.querySelectorAll('#qty .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
-  gr.addEventListener('input',()=>{manual=true;label='';if(por)por.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));upd()});
-  document.getElementById('save').addEventListener('click',()=>{const g=grams();if(!(g>0)){gr.focus();return}const a=manual||!label?g+' g':(qty===1?label:(qty===0.5?'½':qty===1.5?'1½':qty)+' × '+label);
-    if(cur){const its=items.slice();its[editIdx]={...cur,g,a};setDay(S.sel,S.date,its)}else addItem(meal,{f:f.id,n:f.n,g,a});closeSheet();render();if(!cur)toastMsg('Added '+f.n)});
+  <button class="btn wide" id="save">${cur?'Save':'Add to '+esc(mealName(meal).toLowerCase())}</button>
+  ${cur?'<button class="btn ghost wide" id="del" style="margin-top:8px">Remove from log</button>':''}<div style="height:16px"></div>`,'Choose amount');
+  const gr=document.getElementById('gr'),por=document.getElementById('por');
+  const grams=()=>manual?(+gr.value||0):f.por[sel][1];
+  const upd=()=>{if(!manual)gr.value=grams();const g=grams(),r=g/100;const parts=[];for(const k in f.grp)if(f.grp[k]>0)parts.push(`${fmtS(f.grp[k]*r)} serve ${GNAME[k].toLowerCase()}`);document.getElementById('pv').innerHTML=`<b>${g} ${u}</b>${parts.length?' ≈ '+esc(parts.join(', ')):''}<br><span class="note">${fmt(f.kj*r)} kJ · ${fmt(f.p*r,1)} g protein · ${fmt(f.fe*r,1)} mg iron · ${fmt(f.ca*r)} mg calcium</span>`};
+  por.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sel=+b.dataset.i;manual=false;por.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+  gr.addEventListener('input',()=>{manual=true;por.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));upd()});
+  document.getElementById('save').addEventListener('click',()=>{const g=Math.round(grams()*10)/10;if(!(g>0)){gr.focus();return}const a=manual?g+' '+u:f.por[sel][0];
+    if(cur){const its=items.slice();its[editIdx]={...cur,g,a};setDay(S.sel,S.date,its)}else addItem(meal,{f:f.id,n:f.n,g,a});closeSheet();render()});
   if(cur)document.getElementById('del').addEventListener('click',()=>{const its=items.slice();its.splice(editIdx,1);setDay(S.sel,S.date,its);closeSheet();render()});
   upd();
 }
 function addItem(meal,o){const its=dayItems(S.sel,S.date).slice();its.push({id:newId(),meal,...o,t:Date.now()});setDay(S.sel,S.date,its);render()}
 function customSheet(meal,name){
   openSheet(`<h2>Add my own food</h2><label class="lbl" for="cn">Name</label><input class="field" id="cn" maxlength="40" value="${esc(name)}">
-  <label class="lbl" for="cq">Most like which food? <span class="note">We use its nutrition and serve sizes.</span></label><input class="search" id="cq" type="search" placeholder="e.g. yoghurt, wrap, casserole" autocomplete="off"><ul class="sugs" id="cs"></ul>`,'Add my own food');
+  <label class="lbl" for="cq">Most like which food? <span class="note">We use its nutrition and serve sizes.</span></label><input class="search" id="cq" type="search" placeholder="e.g. yoghurt, wrap, casserole" autocomplete="off"><ul class="sugs" id="cs"></ul>`,'Add my own food',true);
   const cq=document.getElementById('cq'),cs=document.getElementById('cs');
   const draw=()=>{const r=search(cq.value,meal).filter(f=>!f.custom).slice(0,6);cs.innerHTML=r.map(f=>`<li><button data-f="${esc(f.id)}"><span class="nm">${hl(f.n,cq.value)}</span><span class="hint">choose</span></button></li>`).join('')};
   cq.addEventListener('input',draw);
@@ -662,7 +865,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.kid){S.sel=b.dataset.kid;saveLocal();render();return}
   if(b.id==='addKidTop')return kidSheet();
-  if(b.dataset.tab&&b.closest('nav.tabs,main')){S.tab=b.dataset.tab;render();window.scrollTo(0,0);return}
+  if(b.id==='settingsBtn')return settingsSheet();
+  if(b.dataset.tab&&b.closest('nav.tabs,main')){S.tab=b.dataset.tab;render();document.getElementById('scroll').scrollTop=0;return}
   const a=b.dataset.act;if(!a)return;
   if(S.mode==='loading')return;
   if(a==='addKid')return kidSheet();
@@ -671,10 +875,10 @@ document.addEventListener('click',e=>{
   if(a==='next'){if(S.date<today())S.date=addDays(S.date,1);render();return}
   if(a==='add')return addSheet(b.dataset.meal);
   if(a==='edit'){const it=dayItems(S.sel,S.date)[+b.dataset.i];const f=it&&food(it.f);if(f)amountSheet(it.meal,f,+b.dataset.i);return}
-  if(a==='copy'){const y=dayItems(S.sel,addDays(S.date,-1)).filter(i=>i.meal===b.dataset.meal);const its=dayItems(S.sel,S.date).concat(y.map(i=>({...i,id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()})));setDay(S.sel,S.date,its);render();toastMsg('Copied from yesterday');return}
+  if(a==='copy'){const y=dayItems(S.sel,addDays(S.date,-1)).filter(i=>i.meal===b.dataset.meal);const its=dayItems(S.sel,S.date).concat(y.map(i=>({...i,id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()})));setDay(S.sel,S.date,its);render();;return}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.date>today())S.date=today()});
-render();boot();
+applyTheme();render();boot();
 }
 </script>
 </body>

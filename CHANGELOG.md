@@ -2,6 +2,17 @@
 
 Informal versions. Each version also has a branch of the same name (`v1`, ...).
 
+## v3 (2026-12-10)
+
+- Removed the "added" pop-ups that covered the food you had just added.
+- Settings (cog in the header): colour styles (Tomato, Ocean, Berry, Forest, Plum, Sunshine), light/dark/match device, and meals you can rename, reorder, remove or add (Morning tea, Afternoon tea, Supper, or your own).
+- CSV import with a downloadable template and food list, plus CSV export of the log. Columns: date, child, meal, food, grams, portion.
+- Amounts are now specific to each food (e.g. ½ or 1 banana; ½ cup (125 ml) or 1 cup of milk; 1, 2 or 3 biscuits; 50 g or 100 g of chicken). Drinks are measured in ml. The generic "how many" multiplier is gone.
+- Food list expanded from about 160 to 264 foods, including more breads, cereals, vegetables, fruit, meats, family meals, dairy and snacks.
+- Week check: iron detail (target, logged average, main sources, absorption tips) in More detail; paediatrician added to the advice line.
+- About: a section separating what comes from the standards from the app's own estimates.
+- Layout: the page now scrolls inside a fixed frame, so the bottom bar no longer bounces. The add-food sheet keeps its size and stays above the keyboard while you type.
+
 ## v2 (2026-12-10)
 
 - Bottom tab bar is shorter and no longer jumps up while scrolling on phones (removed `viewport-fit=cover` safe-area padding).
