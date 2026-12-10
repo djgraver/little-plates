@@ -2,6 +2,14 @@
 
 Informal versions. Each version also has a branch of the same name (`v1`, ...).
 
+## v7 (2026-12-11)
+
+- Offline-first PWA: service worker (`sw.js`) with versioned precache of every file, navigation served from cached `index.html`, cache-first for other files from this site, `clients.claim()`, old caches deleted on activate, and a "Tap to update" prompt that uses `skipWaiting`.
+- Web app manifest (relative `start_url`/`scope` `./`), app icons, home-screen meta tags.
+- Nunito fonts self-hosted in `fonts/`, so Google Fonts is no longer used.
+- Firestore reads time out after 3 s and fall back to the on-device copy. On first join, if the device is offline, sync retries when the connection comes back.
+- Hash routing (`#/today`, `#/week`, `#/kids`, `#/about`) with history entries for screen changes and pop-ups. The popstate handler renders the screen or closes the pop-up, duplicate entries are avoided, and there's an on-screen back button in the header.
+
 ## v6.1 (2026-12-11)
 
 - Firebase config for the `little-plates` project added, so sync is available on the GitHub Pages site.

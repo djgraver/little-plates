@@ -24,6 +24,15 @@ It is a single static page (`index.html`) with no build step, so GitHub Pages ca
 - Food composition: typical values per 100 g, rounded and entered by hand in the style of the FSANZ Australian Food Composition Database. They are estimates.
 - Growth medians: WHO under 2 years, CDC from 2 years.
 
+## Offline app (PWA)
+
+- `sw.js` precaches the whole app on install into a versioned cache (`little-plates-v7`): `index.html`, the manifest, icons, the self-hosted Nunito fonts and the vendored Firebase SDK. Nothing loads from another origin apart from Firestore sync.
+- Page loads (navigations) always get the cached `index.html` straight away. Other files from this site are served cache-first, falling back to the network.
+- Screens use hash routes (`#/today`, `#/week`, `#/kids`, `#/about`), so every URL is `index.html` and works offline after a reload. Each screen change and each pop-up adds a history entry. Back closes a pop-up or goes to the previous screen. There is also an on-screen back button for the home-screen app.
+- Data lives on the device in `localStorage` and is always drawn from there first. Firestore reads give up after 3 seconds and use the on-device copy instead.
+- **On every release, bump `VERSION` in `sw.js`.** That is how installed devices notice a new version; they then show a "New version ready. Tap to update" button.
+- To install on an iPad or iPhone, open the site in Safari, tap Share, then Add to Home Screen.
+
 ## Sync across devices (Firebase)
 
 All devices read and write one shared Firestore location, chosen by a **family code** that you type once on each device. Nobody signs in. Firestore keeps a copy on each device, so the app works offline and catches up when it reconnects. Changes appear on the other devices within a few seconds.

@@ -5,9 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Plates</title>
 <meta name="claude:search" content="A mobile food log for parents that records what each child eats at breakfast, lunch, dinner and snacks, with type-ahead food suggestions and usual serve sizes. It compares a week of meals with Australian food group serves and nutrient reference values and suggests foods and meals to fill gaps. Bright, friendly design built around a divided child's plate that fills as food is logged. Similar to a nutrition tracker or meal diary.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#e2553a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Plates">
 <style>
+@font-face{font-family:Nunito;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-style:normal;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
 /*
 VOICE: warm, plain-spoken helper for tired parents; big type, few words, no jargon.
 IDEA: a child's divided plate, each section filling as the day's food goes in.
@@ -32,6 +41,8 @@ button{cursor:pointer}
 .kid{flex:none;border:2px solid color-mix(in srgb,var(--matInk) 55%,transparent);background:transparent;color:var(--matInk);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:800}
 .kid[aria-pressed=true]{background:var(--matInk);color:var(--mat);border-color:var(--matInk)}
 .kid.cog{padding:0;width:44px;display:grid;place-items:center}
+.kid.cog[hidden]{display:none}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:30;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:800;padding:12px 20px;min-height:48px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
 .swatch{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
 .mrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mrow .field{flex:1;min-height:44px;padding:8px 12px}
 .mrow .x{flex:none;width:40px;height:40px;border:0;background:var(--tint);border-radius:50%;font-size:18px;font-weight:900}.mrow .x:disabled{opacity:.3}
@@ -159,7 +170,7 @@ details.dev>summary::after{content:'▾';margin-left:8px;color:var(--soft)}
 <body>
 <div id="scroll">
 <header class="top">
-  <div class="row"><div class="brand">Little Plates</div><button class="kid" id="addKidTop" type="button" aria-label="Add a child">+ Child</button><button class="kid cog" id="settingsBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="row"><button class="kid cog" id="backBtn" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="brand">Little Plates</div><button class="kid" id="addKidTop" type="button" aria-label="Add a child">+ Child</button><button class="kid cog" id="settingsBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div class="kids" id="kids" role="group" aria-label="Choose child"></div>
 </header>
 <main id="view"><p class="status">Loading your log…</p></main>
@@ -688,9 +699,12 @@ function mergeItems(a,b){const seen=new Set(a.map(i=>i.id));return a.concat(b.fi
 async function startSync(){const code=famCode();if(!code||!fb||!fb.fs)return;
   stopSync();const col=fbCol(),cutoff=addDays(today(),-120);
   try{
-    const prof=await col.doc('profile').get(),qs=await col.where('date','>=',cutoff).get();
+    const firstHere=lsGet('lp.syncedFamily')!==code;const q=col.where('date','>=',cutoff);
+    /* never wait more than 3 s on the network: first join needs the server copy (so nothing is overwritten), later starts fall back to the on-device copy */
+    let prof,qs;
+    if(firstHere){[prof,qs]=await withTimeout(Promise.all([col.doc('profile').get({source:'server'}),q.get({source:'server'})]),3000)}
+    else{try{[prof,qs]=await withTimeout(Promise.all([col.doc('profile').get(),q.get()]),3000)}catch(e){[prof,qs]=await Promise.all([col.doc('profile').get({source:'cache'}).catch(()=>({exists:false})),q.get({source:'cache'})])}}
     const rDays={};qs.forEach(d=>{const x=d.data();if(x&&x.type==='day')rDays[x.childId+'_'+x.date]=(x.items||[]).map(i=>({...i}))});
-    const firstHere=lsGet('lp.syncedFamily')!==code;
     if(firstHere){ /* merge this device's log into the shared account */
       const p=prof.exists?prof.data():{};const rc=(p.children||[]).map(c=>({...c})),ru=(p.custom||[]).map(c=>({...c}));
       const kids=rc.concat(S.children.filter(c=>!rc.find(x=>x.id===c.id))),cust=ru.concat(S.custom.filter(c=>!ru.find(x=>x.id===c.id)));
@@ -706,8 +720,11 @@ async function startSync(){const code=famCode();if(!code||!fb||!fb.fs)return;
     applyTheme();saveLocal();refreshSync();schedRender();
     fbUnsub.push(col.doc('profile').onSnapshot(snap=>{if(!snap.exists||snap.metadata.hasPendingWrites)return;const p=snap.data();S.children=(p.children||[]).map(c=>({...c}));S.custom=(p.custom||[]).map(c=>({...c}));if(p.settings){S.settings=normSettings(JSON.parse(JSON.stringify(p.settings)));applyTheme()}saveLocal();schedRender()}));
     fbUnsub.push(col.where('date','>=',cutoff).onSnapshot(q=>{let ch=false;q.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;const x=c.doc.data();if(!x||x.type!=='day')return;const k=x.childId+'_'+x.date;if(c.type==='removed')delete S.days[k];else S.days[k]=(x.items||[]).map(i=>({...i}));ch=true});if(ch){saveLocal();schedRender()}}));
-  }catch(e){fb.err='Sync error: '+(e&&e.code||e&&e.message||'unknown');S.mode='local';refreshSync();schedRender()}
+  }catch(e){stopSync();S.mode='local';fb.err=navigator.onLine===false||e&&e.message==='timeout'||e&&e.code==='unavailable'?'Offline or slow connection. Your log is saved on this device and will sync when the connection is back.':'Sync error: '+(e&&e.code||e&&e.message||'unknown');refreshSync();schedRender();
+    clearTimeout(fb.retry);fb.retry=setTimeout(()=>{if(famCode()&&!fb.on)startSync()},30000)}
 }
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))])}
+window.addEventListener('online',()=>{if(fb&&fb.fs&&famCode()&&!fb.on)startSync()});
 function stopSync(){fbUnsub.forEach(f=>{try{f()}catch(e){}});fbUnsub=[];if(fb)fb.on=false;if(S.mode==='firebase')S.mode='local'}
 function fbWrite(docId){
   if(!fb||!fb.on)return;const ref=fbCol().doc(docId);let p;
@@ -914,7 +931,7 @@ function renderAbout(){
   <p><b>Our estimates and choices:</b> the nutrition values of foods (typical values, not the official database), how mixed dishes split into food groups, the usual amounts, the “on track / a bit low / low” cut-offs (90% and 70% of target), averaging the last 7 logged days, the energy warning below 75%, the foods and meal ideas suggested, weight and height when not entered (growth chart medians), and averaging boy and girl targets when sex is not set. Where a guideline gives a range of serves, we use the lower number.</p></div>
   <div class="card"><h2 style="font-size:17px">Safety reminders</h2><ul style="margin:0;padding-left:20px"><li>No honey before 12 months.</li><li>No whole nuts, popcorn or hard raw pieces before 5 years; quarter grapes and cherry tomatoes.</li><li>Cow’s milk as a main drink from 12 months; full cream until 2 years.</li><li>Offer common allergy foods, including smooth peanut butter and egg, in the first year (ASCIA advice).</li></ul></div>
   <div class="card"><p style="margin:0">This app gives general guidance, not medical advice. Talk to your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div></div></div>
-  ${storageNote()}<p class="status">Version 6.1</p>`;
+  ${storageNote()}<p class="status">Version 7</p>`;
 }
 
 /* ---------- SHEETS ---------- */
@@ -922,9 +939,30 @@ const sheet=document.getElementById('sheet'),sbg=document.getElementById('sheetB
 let lastFocus=null;
 function fitSheet(){const vv=window.visualViewport,h=vv?vv.height:window.innerHeight,top=vv?vv.offsetTop:0;const gap=Math.min(48,h*0.06);if(sheet.dataset.tall){sheet.style.top=(top+gap)+'px';sheet.style.bottom='auto';sheet.style.height=(h-gap)+'px';sheet.style.maxHeight=''}else{sheet.style.top='auto';sheet.style.bottom=Math.max(0,window.innerHeight-top-h)+'px';sheet.style.height='auto';sheet.style.maxHeight=(h-gap)+'px'}}
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(sheet.classList.contains('open'))fitSheet()});visualViewport.addEventListener('scroll',()=>{if(sheet.classList.contains('open'))fitSheet()})}
-function openSheet(html,label,tall){lastFocus=document.activeElement;SB.innerHTML='<button type="button" class="sheetX" id="sheetX" aria-label="Close">×</button>'+html;document.getElementById('sheetX').onclick=closeSheet;if(tall)sheet.dataset.tall='1';else delete sheet.dataset.tall;sheet.setAttribute('aria-label',label||'Details');fitSheet();sheet.classList.add('open');sbg.classList.add('open');sheet.scrollTop=0}
-function closeSheet(){sheet.classList.remove('open');sbg.classList.remove('open');SB.innerHTML='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
+function openSheet(html,label,tall){const wasOpen=sheet.classList.contains('open');
+  if(ROUTED){if(pendingBack){clearTimeout(pendingBack);pendingBack=0}else if(!wasOpen){history.pushState({lp:1,i:navI()+1,modal:1},'',location.hash);updateBack()}}
+  lastFocus=document.activeElement;SB.innerHTML='<button type="button" class="sheetX" id="sheetX" aria-label="Close">×</button>'+html;document.getElementById('sheetX').onclick=closeSheet;if(tall)sheet.dataset.tall='1';else delete sheet.dataset.tall;sheet.setAttribute('aria-label',label||'Details');fitSheet();sheet.classList.add('open');sbg.classList.add('open');sheet.scrollTop=0}
+function closeSheet(){if(ROUTED&&sheet.classList.contains('open')&&history.state&&history.state.modal&&!pendingBack)pendingBack=setTimeout(()=>{pendingBack=0;if(!sheet.classList.contains('open')){popGuard++;history.back()}},0);hideSheet()}
+function hideSheet(){sheet.classList.remove('open');sbg.classList.remove('open');SB.innerHTML='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
 sbg.addEventListener('click',closeSheet);
+/* ---------- ROUTING: #/today #/week #/kids #/about; pop-ups add a history entry so Back closes them ---------- */
+const ROUTED=!window.claude&&!!(window.history&&history.pushState);let pendingBack=0,popGuard=0;
+const TABS=['today','week','kids','about'];
+function navI(){return history.state&&history.state.i||0}
+function hashTab(){const m=(location.hash||'').match(/^#\/([a-z]+)/);return m&&TABS.includes(m[1])?m[1]:null}
+function updateBack(){const b=document.getElementById('backBtn');if(b)b.hidden=!(ROUTED&&navI()>0&&!(history.state&&history.state.modal))}
+function go(tab){if(!TABS.includes(tab))tab='today';if(tab===S.tab){render();return}S.tab=tab;if(ROUTED){history.pushState({lp:1,i:navI()+1},'','#/'+tab);updateBack()}render();document.getElementById('scroll').scrollTop=0}
+if(ROUTED){
+  const t=hashTab();if(t)S.tab=t;
+  const st=history.state&&history.state.lp?history.state:{i:0};history.replaceState({lp:1,i:st.i||0},'','#/'+S.tab);
+  window.addEventListener('popstate',e=>{
+    const st=e.state||{};
+    if(popGuard){popGuard--;if(hashTab()!==S.tab)history.replaceState({lp:1,i:navI()},'','#/'+S.tab);updateBack();return}
+    if(sheet.classList.contains('open')&&!st.modal)hideSheet();
+    else if(st.modal&&!sheet.classList.contains('open')){history.back();return}
+    const t=hashTab()||'today';if(t!==S.tab){S.tab=t;render();document.getElementById('scroll').scrollTop=0}
+    updateBack()});
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
 let toastT;function toastMsg(m){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;font-weight:700;max-width:90vw;text-align:center';document.body.appendChild(el)}el.textContent=m;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',2600)}
 
@@ -1044,7 +1082,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.kid){S.sel=b.dataset.kid;saveLocal();render();return}
   if(b.id==='addKidTop')return kidSheet();
   if(b.id==='settingsBtn')return settingsSheet();
-  if(b.dataset.tab&&b.closest('nav.tabs,main')){S.tab=b.dataset.tab;render();document.getElementById('scroll').scrollTop=0;return}
+  if(b.id==='backBtn'){history.back();return}
+  if(b.dataset.tab&&b.closest('nav.tabs,main')){go(b.dataset.tab);return}
   const a=b.dataset.act;if(!a)return;
   if(S.mode==='loading')return;
   if(a==='addKid')return kidSheet();
@@ -1060,7 +1099,18 @@ document.addEventListener('click',e=>{
   if(a==='copy'){const y=dayItems(S.sel,addDays(S.date,-1)).filter(i=>i.meal===b.dataset.meal);const its=dayItems(S.sel,S.date).concat(y.map(i=>({...i,id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()})));setDay(S.sel,S.date,its);render();;return}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.date>today())S.date=today()});
-applyTheme();render();boot();
+applyTheme();render();boot();updateBack();
+/* ---------- OFFLINE: service worker with tap-to-update ---------- */
+if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  let wantReload=false;
+  const prompt=reg=>{if(document.getElementById('updBtn')||!reg.waiting)return;const b=document.createElement('button');b.id='updBtn';b.className='upd';b.type='button';b.textContent='New version ready. Tap to update';b.onclick=()=>{wantReload=true;b.textContent='Updating…';reg.waiting.postMessage({type:'SKIP_WAITING'})};document.body.appendChild(b)};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wantReload)location.reload()});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)prompt(reg);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)prompt(reg)})});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+  }).catch(()=>{})});
+}
 }
 </script>
 </body>
