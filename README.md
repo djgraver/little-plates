@@ -12,6 +12,7 @@ It is a single static page (`index.html`) with no build step, so GitHub Pages ca
 - Build a meal from several foods with + buttons, re-add meals you've had before, copy yesterday's meal, and add your own foods based on a similar listed food.
 - Settings: colour styles, light/dark, and custom meals (e.g. morning and afternoon tea).
 - CSV import (template and food list downloadable) and CSV export.
+- Editable custom foods (name and amount options) and developer options (test data, clear data).
 - A divided plate shows the day's serves for each food group.
 - A week check opens after 7 logged days. It shows shortfalls in food groups and nutrients, suggests foods and meal ideas that suit the child's age, and flags high sodium or a lot of "sometimes" foods.
 

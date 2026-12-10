@@ -2,6 +2,11 @@
 
 Informal versions. Each version also has a branch of the same name (`v1`, ...).
 
+## v4 (2026-12-10)
+
+- Settings → My foods: rename custom foods and set their amount options (name + grams/ml, reorder, add, remove), or delete them. Renaming updates entries already logged. Also reachable from a custom food's amount screen.
+- Settings → Developer options: add 2 weeks of test meals for the selected child (marked as test data, removable with "Remove test meals"), clear custom foods, clear all data. Each asks for confirmation.
+
 ## v3 (2026-12-10)
 
 - Removed the "added" pop-ups that covered the food you had just added.
