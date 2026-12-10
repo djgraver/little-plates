@@ -657,7 +657,14 @@ function devAction(kind,zone){
 /* ---------- FIREBASE SYNC (GitHub Pages / own hosting only) ----------
    Paste your Firebase web app config below (Firebase console > Project settings > Your apps > SDK setup and configuration > Config).
    Leave it as null to keep the app on this device only. These values are not secret; access is protected by the Firestore rules. */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAKM_8t5kvZRFtSV0dpN4UfRsDddJJSj0E",
+  authDomain: "little-plates.firebaseapp.com",
+  projectId: "little-plates",
+  storageBucket: "little-plates.firebasestorage.app",
+  messagingSenderId: "611725014686",
+  appId: "1:611725014686:web:0a2b95bb2f326e81686d8f"
+};
 const FB_SDK='vendor/firebase-13.4.0/';
 let fb=null,fbUnsub=[],rTimer;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -907,7 +914,7 @@ function renderAbout(){
   <p><b>Our estimates and choices:</b> the nutrition values of foods (typical values, not the official database), how mixed dishes split into food groups, the usual amounts, the “on track / a bit low / low” cut-offs (90% and 70% of target), averaging the last 7 logged days, the energy warning below 75%, the foods and meal ideas suggested, weight and height when not entered (growth chart medians), and averaging boy and girl targets when sex is not set. Where a guideline gives a range of serves, we use the lower number.</p></div>
   <div class="card"><h2 style="font-size:17px">Safety reminders</h2><ul style="margin:0;padding-left:20px"><li>No honey before 12 months.</li><li>No whole nuts, popcorn or hard raw pieces before 5 years; quarter grapes and cherry tomatoes.</li><li>Cow’s milk as a main drink from 12 months; full cream until 2 years.</li><li>Offer common allergy foods, including smooth peanut butter and egg, in the first year (ASCIA advice).</li></ul></div>
   <div class="card"><p style="margin:0">This app gives general guidance, not medical advice. Talk to your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div></div></div>
-  ${storageNote()}<p class="status">Version 6</p>`;
+  ${storageNote()}<p class="status">Version 6.1</p>`;
 }
 
 /* ---------- SHEETS ---------- */

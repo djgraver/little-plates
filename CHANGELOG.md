@@ -2,6 +2,10 @@
 
 Informal versions. Each version also has a branch of the same name (`v1`, ...).
 
+## v6.1 (2026-12-11)
+
+- Firebase config for the `little-plates` project added, so sync is available on the GitHub Pages site.
+
 ## v6 (2026-12-11)
 
 - iPad and tablet layout (900 px and wider): Today shows the plate and week progress beside the meals, the week check uses two columns, the Children and About pages use a grid, and pop-up sheets become centred cards.
