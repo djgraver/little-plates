@@ -24,9 +24,33 @@ It is a single static page (`index.html`) with no build step, so GitHub Pages ca
 - Food composition: typical values per 100 g, rounded and entered by hand in the style of the FSANZ Australian Food Composition Database. They are estimates.
 - Growth medians: WHO under 2 years, CDC from 2 years.
 
+## Sync across devices (Firebase)
+
+All devices read and write one shared Firestore location, chosen by a **family code** that you type once on each device. Nobody signs in. Firestore keeps a copy on each device, so the app works offline and catches up when it reconnects. Changes appear on the other devices within a few seconds.
+
+Setup (about 5 minutes):
+
+1. In the [Firebase console](https://console.firebase.google.com/), open your existing project, or create one. If the project has no Firestore database yet, go to **Build → Firestore Database → Create database** and pick the `australia-southeast1` (Sydney) location.
+2. Go to **Project settings → General → Your apps → Add app → Web (`</>`)** and name it "Little Plates". You don't need Firebase Hosting. Copy the `firebaseConfig` object it shows.
+3. In `index.html`, find `const FIREBASE_CONFIG = null;` near the sync section of the script. Replace `null` with the config object, then commit and push.
+4. Go to **Firestore Database → Rules**. Add this block inside the existing `match /databases/{database}/documents { ... }` and leave the rules for your other app as they are:
+   ```
+   match /families/{family}/docs/{doc} {
+     allow read, write: if true;
+   }
+   ```
+   Then press **Publish**.
+5. On the first device, open the app and go to **Settings → Sync across devices**. Keep the suggested family code or choose your own, then tap **Start syncing**. On each other phone or iPad, enter the same code. Anything already logged on a device is merged into the shared log the first time it joins.
+
+Notes:
+- Anyone who knows the family code can read and change the log. Pick a code that is hard to guess.
+- If two devices change the same child's same day at the same moment, the last save wins.
+- Data is stored at `families/<code>/docs/` (`profile`, plus one `d_<childId>_<date>` document per child per day).
+- The Firebase SDK (13.4.0, compat build, only the app and firestore files) is in `vendor/`, so it doesn't depend on another CDN.
+
 ## Storage
 
-On GitHub Pages, data is kept in the browser's `localStorage` on that device only. When the page is opened as a Claude artifact, it saves privately to the user's Claude account instead.
+Without sync, data is kept in the browser's `localStorage` on that device only. When the page is opened as a Claude artifact, it saves privately to the user's Claude account instead.
 
 ## Disclaimer
 

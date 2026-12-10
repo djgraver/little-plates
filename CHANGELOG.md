@@ -2,6 +2,12 @@
 
 Informal versions. Each version also has a branch of the same name (`v1`, ...).
 
+## v6 (2026-12-11)
+
+- iPad and tablet layout (900 px and wider): Today shows the plate and week progress beside the meals, the week check uses two columns, the Children and About pages use a grid, and pop-up sheets become centred cards.
+- Sync across devices with Firebase Firestore, using a shared family code with no login. Live updates, offline cache, and on first join this device's data is merged in. The setup is in the README; the config goes in `FIREBASE_CONFIG` in `index.html`.
+- Vendored Firebase JS SDK 13.4.0 compat (app and firestore) in `vendor/`.
+
 ## v5 (2026-12-10)
 
 - Week check is dated (e.g. "4 Dec – 10 Dec") with ‹ › buttons to go back week by week, and a "back to this week" link.

@@ -139,6 +139,20 @@ details.dev>summary::after{content:'▾';margin-left:8px;color:var(--soft)}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:800;text-decoration:underline;font-size:inherit}
 .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media(max-width:360px){nav.tabs button{font-size:12px}}
+@media(min-width:900px){
+ body{font-size:17px}
+ main{max-width:1180px;padding:0 32px}.top .row,.kids{max-width:1180px}
+ .tgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr;gap:0 24px;align-items:start}
+ .tcol-a{grid-column:1;grid-row:1}.tcol-c{grid-column:1;grid-row:2}.tcol-b{grid-column:2;grid-row:1/span 2}
+ .tcol-a .platewrap,.wcol-a .platewrap{grid-template-columns:minmax(0,1fr)}.tcol-a .plate,.wcol-a .plate{max-width:380px;margin:0 auto;width:100%}
+ .wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}
+ .datebar{max-width:640px;margin-left:auto;margin-right:auto}
+ #kidsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+ .aboutGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+ .sheet{max-width:640px;border-radius:22px}
+ .sheet:not([data-tall]){bottom:24px!important}
+ nav.tabs button{max-width:220px;font-size:14px}
+}
 @media(max-width:560px){.platewrap{grid-template-columns:minmax(0,1fr)}.plate{max-width:340px;margin:0 auto;width:100%}h1{font-size:26px}}
 </style>
 </head>
@@ -524,6 +538,7 @@ function applyTheme(){const t=THEMES[S.settings.theme]||THEMES.tomato;[['--matL'
   const md=S.settings.mode;if(md==='auto'){if(ORIG_THEME)ROOT.setAttribute('data-theme',ORIG_THEME);else ROOT.removeAttribute('data-theme')}else ROOT.setAttribute('data-theme',md)}
 function settingsSheet(){
   openSheet(`<h2>Settings</h2>
+  ${window.claude?'':`<button class="btn ghost wide" type="button" id="openSync">Sync across devices${S.mode==='firebase'?' · on':''}</button>`}
   <span class="lbl">Colour style</span><div class="chips" id="thm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="chip" data-th="${k}" aria-pressed="${S.settings.theme===k}"><span class="swatch" style="background:${t[1]}"></span>${t[0]}</button>`).join('')}</div>
   <span class="lbl">Light or dark</span><div class="chips" id="mode">${[['auto','Match device'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" class="chip" data-md="${k}" aria-pressed="${S.settings.mode===k}">${l}</button>`).join('')}</div>
   <span class="lbl">Meals</span><p class="note" style="margin:0 0 8px">Rename, reorder or add meals. Food already logged under a removed meal shows under “Other”.</p><div id="mealList"></div>
@@ -536,6 +551,7 @@ function settingsSheet(){
   <button class="btn ghost wide" type="button" id="dlLog" style="margin-top:10px">Export my log as CSV</button>
   <p class="status" id="dlMsg"></p><span class="lbl">My foods</span><div id="myFoods">${myFoodsHTML()}</div><div style="margin-top:16px">${devHTML()}</div><div style="height:20px"></div>`,'Settings',true);
   const save=()=>{persist('profile');saveLocal()};
+  const os=document.getElementById('openSync');if(os)os.addEventListener('click',syncSheet);
   const drawMeals=()=>{const ms=S.settings.meals;document.getElementById('mealList').innerHTML=ms.map((m,i)=>`<div class="mrow"><input class="field" data-mi="${i}" value="${esc(m.n)}" maxlength="24" aria-label="Meal name"><button type="button" class="x" data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" class="x" data-dn="${i}" aria-label="Move down" ${i<ms.length-1?'':'disabled'}>↓</button><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(m.n)}" ${ms.length>1?'':'disabled'}>×</button></div>`).join('');
     const have=new Set(ms.map(m=>m.n.toLowerCase()));document.getElementById('mealAdd').innerHTML=['Morning tea','Afternoon tea','Supper'].filter(n=>!have.has(n.toLowerCase())).map(n=>`<button type="button" class="chip" data-addm="${n}">+ ${n}</button>`).join('')+`<button type="button" class="chip" data-addm="">+ Other meal</button>`};
   drawMeals();
@@ -638,6 +654,82 @@ function devAction(kind,zone){
     closeSheet();S.tab='today';render();toastMsg(msg)};
 }
 
+/* ---------- FIREBASE SYNC (GitHub Pages / own hosting only) ----------
+   Paste your Firebase web app config below (Firebase console > Project settings > Your apps > SDK setup and configuration > Config).
+   Leave it as null to keep the app on this device only. These values are not secret; access is protected by the Firestore rules. */
+const FIREBASE_CONFIG = null;
+const FB_SDK='vendor/firebase-13.4.0/';
+let fb=null,fbUnsub=[],rTimer;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+function schedRender(){clearTimeout(rTimer);rTimer=setTimeout(()=>{fixSel();render()},120)}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)})}
+function syncAvailable(){return !!FIREBASE_CONFIG&&!window.claude}
+const famCode=()=>lsGet('lp.family')||'';
+function cleanCode(c){return (c||'').trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)}
+async function initFirebase(){
+  if(!syncAvailable()||fb)return;
+  fb={status:'loading'};
+  try{
+    for(const n of ['app','firestore'])await loadScript(FB_SDK+'firebase-'+n+'-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);fb.fs=firebase.firestore();
+    try{await fb.fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+    fb.status='ready';if(famCode())startSync();refreshSync();
+  }catch(e){fb.status='failed';fb.err='Could not load sync. Check your internet connection.';refreshSync()}
+}
+function fbCol(){return fb.fs.collection('families').doc(famCode()).collection('docs')}
+function mergeItems(a,b){const seen=new Set(a.map(i=>i.id));return a.concat(b.filter(i=>!seen.has(i.id)))}
+async function startSync(){const code=famCode();if(!code||!fb||!fb.fs)return;
+  stopSync();const col=fbCol(),cutoff=addDays(today(),-120);
+  try{
+    const prof=await col.doc('profile').get(),qs=await col.where('date','>=',cutoff).get();
+    const rDays={};qs.forEach(d=>{const x=d.data();if(x&&x.type==='day')rDays[x.childId+'_'+x.date]=(x.items||[]).map(i=>({...i}))});
+    const firstHere=lsGet('lp.syncedFamily')!==code;
+    if(firstHere){ /* merge this device's log into the shared account */
+      const p=prof.exists?prof.data():{};const rc=(p.children||[]).map(c=>({...c})),ru=(p.custom||[]).map(c=>({...c}));
+      const kids=rc.concat(S.children.filter(c=>!rc.find(x=>x.id===c.id))),cust=ru.concat(S.custom.filter(c=>!ru.find(x=>x.id===c.id)));
+      const settings=p.settings?normSettings(JSON.parse(JSON.stringify(p.settings))):S.settings;
+      const days={...rDays};const touched=[];
+      for(const k of Object.keys(S.days)){const m=mergeItems(days[k]||[],S.days[k]);if(m.length!==(days[k]||[]).length){days[k]=m;touched.push(k)}}
+      S.children=kids;S.custom=cust;S.settings=settings;S.days=days;S.mode='firebase';fb.on=true;
+      touched.forEach(k=>persist('d_'+k));persist('profile');lsSet('lp.syncedFamily',code);
+    }else{
+      if(prof.exists){const p=prof.data();S.children=(p.children||[]).map(c=>({...c}));S.custom=(p.custom||[]).map(c=>({...c}));if(p.settings)S.settings=normSettings(JSON.parse(JSON.stringify(p.settings)))}
+      S.days=rDays;S.mode='firebase';fb.on=true;
+    }
+    applyTheme();saveLocal();refreshSync();schedRender();
+    fbUnsub.push(col.doc('profile').onSnapshot(snap=>{if(!snap.exists||snap.metadata.hasPendingWrites)return;const p=snap.data();S.children=(p.children||[]).map(c=>({...c}));S.custom=(p.custom||[]).map(c=>({...c}));if(p.settings){S.settings=normSettings(JSON.parse(JSON.stringify(p.settings)));applyTheme()}saveLocal();schedRender()}));
+    fbUnsub.push(col.where('date','>=',cutoff).onSnapshot(q=>{let ch=false;q.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;const x=c.doc.data();if(!x||x.type!=='day')return;const k=x.childId+'_'+x.date;if(c.type==='removed')delete S.days[k];else S.days[k]=(x.items||[]).map(i=>({...i}));ch=true});if(ch){saveLocal();schedRender()}}));
+  }catch(e){fb.err='Sync error: '+(e&&e.code||e&&e.message||'unknown');S.mode='local';refreshSync();schedRender()}
+}
+function stopSync(){fbUnsub.forEach(f=>{try{f()}catch(e){}});fbUnsub=[];if(fb)fb.on=false;if(S.mode==='firebase')S.mode='local'}
+function fbWrite(docId){
+  if(!fb||!fb.on)return;const ref=fbCol().doc(docId);let p;
+  if(docId==='profile')p=ref.set({children:S.children,custom:S.custom,settings:S.settings,v:1});
+  else{const it=S.days[docId.slice(2)]||[];const [cid,date]=splitKey(docId.slice(2));p=it.length?ref.set({type:'day',childId:cid,date,items:it}):ref.delete()}
+  p.catch(e=>toastMsg('Sync could not save ('+(e.code||'error')+'). It is kept on this device.'));
+}
+function refreshSync(){const el=document.getElementById('syncBody');if(el)el.innerHTML=syncHTML()}
+function syncHTML(){
+  if(window.claude)return '<p>Inside Claude, your log already syncs with your Claude account.</p>';
+  if(!FIREBASE_CONFIG)return '<p>Sync isn’t set up in this copy of the app yet. Add your Firebase config to <code>index.html</code> (see the README).</p>';
+  if(!fb||fb.status==='loading')return '<p class="note">Loading…</p>';
+  const err=fb.err?`<div class="warnbox">${esc(fb.err)}</div>`:'';
+  if(fb.status==='failed')return err;
+  if(fb.on)return `${err}<p>This device is synced with family code <b>${esc(famCode())}</b>. Changes show on your other devices within a few seconds, and work offline until you reconnect.</p><p class="note">To add another phone or iPad, open Little Plates on it, tap Settings › Sync, and enter the same code.</p><button class="btn ghost wide" type="button" id="syOut">Stop syncing on this device</button>`;
+  const sug='little-plates-'+Math.random().toString(36).slice(2,8);
+  return `${err}<p>All your devices share one family code. Pick a code on the first device, then enter the same code on the others. Anyone with the code can see and change the log, so make it hard to guess.</p>
+  <label class="lbl" for="syCode">Family code</label><input class="field" id="syCode" autocomplete="off" autocapitalize="none" spellcheck="false" value="${sug}">
+  <button class="btn wide" type="button" id="syJoin" style="margin-top:10px">Start syncing</button>
+  <p class="note">What’s already on this device is added to the shared log, so nothing is lost.</p>`;
+}
+function syncSheet(){
+  openSheet(`<h2>Sync across devices</h2><div id="syncBody">${syncHTML()}</div><div style="height:20px"></div>`,'Sync',true);
+  document.getElementById('syncBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!fb)return;fb.err='';
+    if(b.id==='syJoin'){const code=cleanCode(document.getElementById('syCode').value);if(code.length<6){fb.err='Use at least 6 letters or numbers.';refreshSync();return}lsSet('lp.family',code);b.disabled=true;b.textContent='Connecting…';await startSync()}
+    else if(b.id==='syOut'){stopSync();lsSet('lp.family',null);lsSet('lp.syncedFamily',null);schedRender()}
+    refreshSync()});
+}
+
 /* ---------- STATE & STORAGE ---------- */
 const LS='littleplates.v1';
 const S={children:[],custom:[],days:{},sel:null,tab:'today',date:today(),weekEnd:today(),mode:'loading',settings:defSettings()};
@@ -650,6 +742,7 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({children:S.chil
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.children=j.children||[];S.custom=j.custom||[];S.days=j.days||{};S.sel=j.sel||null;S.settings=normSettings(j.settings)}}catch(e){}}
 function persist(docId){
   saveLocal();
+  if(S.mode==='firebase'){fbWrite(docId);return}
   if(S.mode!=='cloud'||!db)return;
   clearTimeout(pend[docId]);pend[docId]=setTimeout(()=>flush(docId),400);
 }
@@ -688,7 +781,7 @@ async function boot(){
       for(const k of Object.keys(S.days))persist('d_'+k);persist('profile');
     }else S.days=days;
     fixSel();render();
-  }catch(e){if(!done){done=true;clearTimeout(timer);S.mode='local';fixSel();render()}}
+  }catch(e){if(!done){done=true;clearTimeout(timer);S.mode='local';fixSel();render();initFirebase()}}
 }
 function fixSel(){if(!S.children.find(c=>c.id===S.sel))S.sel=S.children[0]?.id||null}
 const child=()=>S.children.find(c=>c.id===S.sel);
@@ -720,7 +813,7 @@ function render(){
 function okPic(p){return typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)}
 function avatar(c){return `<div class="av">${okPic(c.pic)?`<img alt="" src="${c.pic}">`:esc((c.name||'?').trim().charAt(0).toUpperCase())}</div>`}
 function renderKids(){const k=document.getElementById('kids');k.innerHTML=S.children.map(c=>`<button class="kid" type="button" data-kid="${esc(c.id)}" aria-pressed="${c.id===S.sel}">${okPic(c.pic)?`<img class="pic" alt="" src="${c.pic}">`:''}${esc(c.name)}</button>`).join('');k.style.display=S.children.length?'flex':'none'}
-function storageNote(){return S.mode==='cloud'?'<p class="status">Saved to your Claude account, so it follows you across devices.</p>':(window.claude?'<p class="status">Saved in this browser only. Open Little Plates in Claude while signed in to keep it across devices.</p>':'<p class="status">Saved in this browser on this device only.</p>')}
+function storageNote(){return S.mode==='firebase'?`<p class="status">Synced across your devices (family code ${esc(famCode())}).</p>`:S.mode==='cloud'?'<p class="status">Saved to your Claude account, so it follows you across devices.</p>':(window.claude?'<p class="status">Saved in this browser only. Open Little Plates in Claude while signed in to keep it across devices.</p>':(FIREBASE_CONFIG?'<p class="status">Saved on this device only. <button class="linkbtn" data-act="sync">Turn on sync</button></p>':'<p class="status">Saved in this browser on this device only.</p>'))}
 function plateSVG(vals){ /* vals: {v:ratio,...} */
   const cx=180,cy=150,R=100,parts=GROUPS.map((g,i)=>{const a0=-90+i*72,a1=a0+72,am=(a0+a1)/2;const r=R*Math.sqrt(Math.min(1,Math.max(0,vals[g[0]]||0)));const p=(rr,a)=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)];const arc=(rr)=>{const [x0,y0]=p(rr,a0+1.5),[x1,y1]=p(rr,a1-1.5);return `M${cx},${cy}L${x0.toFixed(1)},${y0.toFixed(1)}A${rr},${rr} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}Z`};const [lx,ly]=p(R+30,am);const anchor=Math.abs(lx-cx)<20?'middle':lx>cx?'start':'end';return `<path d="${arc(R)}" style="fill:var(--${g[0]})" opacity=".16"/>${r>1?`<path d="${arc(r)}" style="fill:var(--${g[0]})"/>`:''}<text x="${lx.toFixed(1)}" y="${(ly+5).toFixed(1)}" text-anchor="${anchor}">${g[1]}</text>`}).join('');
   return `<svg viewBox="0 0 360 300" role="img" aria-label="Plate showing food groups"><circle cx="${cx}" cy="${cy+4}" r="${R+14}" fill="#000" opacity=".08"/><circle cx="${cx}" cy="${cy}" r="${R+14}" style="fill:var(--card);stroke:var(--line)" stroke-width="2"/>${parts}<circle cx="${cx}" cy="${cy}" r="10" style="fill:var(--card)"/></svg>`;
@@ -737,9 +830,9 @@ function renderToday(c,t){
   const nLogged=loggedDays(c.id,today()).length;
   V.innerHTML=`<div class="datebar"><button class="icon" data-act="prev" aria-label="Previous day">‹</button><h1>${isToday?'Today':esc(dl)}</h1><button class="icon" data-act="next" aria-label="Next day" ${isToday?'disabled style="opacity:.3"':''}>›</button></div>
   <p class="sub" style="text-align:center">${isToday?esc(dl)+' · ':''}${esc(c.name)}, ${ageText(t.m)}</p>
-  <div class="card platewrap"><div class="plate">${plateSVG(ratios)}</div><div><h2 style="font-size:17px;margin-bottom:8px">${t.G?'Serves so far':'Food groups tried'}</h2><div class="rows">${groupRows(t,tot,1)}</div><p class="note" style="margin:10px 0 0">${t.G?`Targets for ${esc(t.glabel)}, Australian Dietary Guidelines.`:'Under 12 months: offer iron-rich foods first, then a variety from every group, alongside breast milk or formula.'}</p></div></div>
-  ${meals().concat(items.some(it=>!S.settings.meals.find(m=>m.id===it.meal))?[['__other','Other']]:[]).map(([k,nm])=>{const known=k!=='__other';const its=items.map((it,i)=>[it,i]).filter(([it])=>known?it.meal===k:!S.settings.meals.find(m=>m.id===it.meal));const yk=known?yest.filter(it=>it.meal===k):[];return `<section class="card meal"><header><h2>${esc(nm)}</h2>${!its.length&&yk.length?`<button class="mini" data-act="copy" data-meal="${k}">Same as yesterday</button>`:''}</header><ul>${its.map(([it,i])=>{const f=food(it.f);const col=f?Object.keys(f.grp).sort((a,b)=>f.grp[b]-f.grp[a])[0]:null;return `<li><button data-act="edit" data-i="${i}"><span class="dot" style="background:${col&&f.grp[col]>0?`var(--${col})`:'var(--line)'}"></span><span class="nm">${esc(it.n)}</span><span class="amt">${esc(it.a||it.g+' g')}</span></button></li>`}).join('')}</ul>${known?`<button class="add" data-act="add" data-meal="${k}">+ Add to ${esc(nm.toLowerCase())}</button>`:'<div style="height:8px"></div>'}</section>`}).join('')}
-  <div class="card"><h2 style="font-size:17px">Week check</h2><div class="progress">${Array.from({length:7},(_,i)=>`<i class="${i<nLogged?'on':''}"></i>`).join('')}</div><p class="note" style="margin:0">${nLogged>=7?'You have a week of meals logged. <button class="mini" data-act="tab" data-tab="week">See the week check</button>':`${nLogged} of 7 days logged. The week check unlocks after 7 days.`}</p></div>
+  <div class="tgrid"><div class="tcol-a"><div class="card platewrap"><div class="plate">${plateSVG(ratios)}</div><div><h2 style="font-size:17px;margin-bottom:8px">${t.G?'Serves so far':'Food groups tried'}</h2><div class="rows">${groupRows(t,tot,1)}</div><p class="note" style="margin:10px 0 0">${t.G?`Targets for ${esc(t.glabel)}, Australian Dietary Guidelines.`:'Under 12 months: offer iron-rich foods first, then a variety from every group, alongside breast milk or formula.'}</p></div></div></div>
+  <div class="tcol-b">${meals().concat(items.some(it=>!S.settings.meals.find(m=>m.id===it.meal))?[['__other','Other']]:[]).map(([k,nm])=>{const known=k!=='__other';const its=items.map((it,i)=>[it,i]).filter(([it])=>known?it.meal===k:!S.settings.meals.find(m=>m.id===it.meal));const yk=known?yest.filter(it=>it.meal===k):[];return `<section class="card meal"><header><h2>${esc(nm)}</h2>${!its.length&&yk.length?`<button class="mini" data-act="copy" data-meal="${k}">Same as yesterday</button>`:''}</header><ul>${its.map(([it,i])=>{const f=food(it.f);const col=f?Object.keys(f.grp).sort((a,b)=>f.grp[b]-f.grp[a])[0]:null;return `<li><button data-act="edit" data-i="${i}"><span class="dot" style="background:${col&&f.grp[col]>0?`var(--${col})`:'var(--line)'}"></span><span class="nm">${esc(it.n)}</span><span class="amt">${esc(it.a||it.g+' g')}</span></button></li>`}).join('')}</ul>${known?`<button class="add" data-act="add" data-meal="${k}">+ Add to ${esc(nm.toLowerCase())}</button>`:'<div style="height:8px"></div>'}</section>`}).join('')}</div>
+  <div class="tcol-c"><div class="card"><h2 style="font-size:17px">Week check</h2><div class="progress">${Array.from({length:7},(_,i)=>`<i class="${i<nLogged?'on':''}"></i>`).join('')}</div><p class="note" style="margin:0">${nLogged>=7?'You have a week of meals logged. <button class="mini" data-act="tab" data-tab="week">See the week check</button>':`${nLogged} of 7 days logged. The week check unlocks after 7 days.`}</p></div></div></div>
   ${storageNote()}`;
 }
 function renderWeek(c,t){
@@ -767,14 +860,14 @@ function renderWeek(c,t){
   const variety=new Set(days.flatMap(d=>dayItems(c.id,d).map(i=>i.f))).size;
   const macro=avg.kj>0?{p:avg.p*17/avg.kj*100,f:avg.fat*37/avg.kj*100,c:avg.carb*16/avg.kj*100}:null;
   V.innerHTML=`${head}
-  <div class="card platewrap"><div class="plate">${plateSVG(ratios)}</div><div><h2>${esc(title)}</h2><p style="margin:6px 0 0">${good.length?`On track for ${esc(listJoin(good.slice(0,5)))}. `:''}${variety} different foods this week${variety>=20?', great variety':''}.</p>${t.band==='inf'?'<p class="note">For babies, milk feeds still provide much of their nutrition. Only feeds you log are counted.</p>':''}</div></div>
+  <div class="wgrid"><div class="wcol-a"><div class="card platewrap"><div class="plate">${plateSVG(ratios)}</div><div><h2>${esc(title)}</h2><p style="margin:6px 0 0">${good.length?`On track for ${esc(listJoin(good.slice(0,5)))}. `:''}${variety} different foods this week${variety>=20?', great variety':''}.</p>${t.band==='inf'?'<p class="note">For babies, milk feeds still provide much of their nutrition. Only feeds you log are counted.</p>':''}</div></div>
   ${(()=>{const seen=new Set();return gaps.slice(0,4).map(g=>gapCard(g,t,seen)).join('')})()}
   ${energyLow?`<div class="warnbox">Logged energy averages ${fmt(energyLow.have)} kJ a day against an estimated ${fmt(energyLow.need)} kJ. This often just means some food wasn’t logged. If your child seems tired, unwell or isn’t growing as expected, talk to your GP or child health nurse.</div>`:''}
   ${naHigh?`<div class="warnbox">Sodium averages ${fmt(avg.na)} mg a day, above the upper limit of ${fmt(t.na)} mg for this age. Swap some processed meats, salty snacks and sauces for fresh foods.</div>`:''}
-  ${tot.x/n>=1?`<div class="warnbox">About ${fmtS(tot.x/n)} serves a day of “sometimes” foods (sweets, chips, processed meats, juice). These can crowd out the five food groups.</div>`:''}
+  </div><div class="wcol-b">${tot.x/n>=1?`<div class="warnbox">About ${fmtS(tot.x/n)} serves a day of “sometimes” foods (sweets, chips, processed meats, juice). These can crowd out the five food groups.</div>`:''}
   <div class="card"><h2 style="font-size:17px">Daily averages</h2>${res.map(row).join('')}
   <details class="more"><summary>Show more detail</summary><div style="height:10px"></div>${ironNote(c,t,days,avg)}<p class="note">Estimated weight ${fmt(t.w,1)} kg${t.wEst?' (typical for age)':''}, height ${fmt(t.h)} cm${t.hEst?' (typical for age)':''}. Energy need is an estimate for a moderately active child. Nutrient targets are Australian NRVs for ${esc(t.label)}${t.band==='inf'?' (adequate intakes, including milk)':''}. Protein target is ${t.band==='inf'?'1.6':t.band==='1-3'?'1.08':t.band==='4-8'?'0.91':'about 0.9'} g per kg body weight.</p>${macro?`<p class="note">Energy from protein ${fmt(macro.p)}%, fat ${fmt(macro.f)}%, carbohydrate ${fmt(macro.c)}%. ${t.m>=48?'Guide for children: fat 20–35%, carbohydrate 45–65%, protein 15–25%.':'Young children need fat for growth and brain development, so there is no fat limit before age 2, and full-cream milk is recommended from 12 months to 2 years.'}</p>`:''}<p class="note">Sodium ${fmt(avg.na)} mg a day${t.na?`, upper limit ${fmt(t.na)} mg`:'. Babies don’t need added salt'}.</p></details></div>
-  <p class="note">General guidance from Australian guidelines, not medical advice. Check with your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p>`;
+  <p class="note">General guidance from Australian guidelines, not medical advice. Check with your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div></div>`;
 }
 function ironNote(c,t,days,avg){
   const src={};days.forEach(d=>dayItems(c.id,d).forEach(it=>{const f=food(it.f);if(f&&f.fe>0)src[f.n]=(src[f.n]||0)+f.fe*it.g/100}));
@@ -798,23 +891,23 @@ function gapCard(g,t,seen){
 }
 function renderKidsTab(){
   V.innerHTML=`<h1>Children</h1><p class="sub">Add each child you want to track. Age decides the targets; weight and height make the estimates more accurate.</p>
-  ${S.children.map(c=>{const t=targets(c);return `<div class="card kidcard">${avatar(c)}<div class="info"><b>${esc(c.name)}</b><div class="note">${ageText(t.m)} · ${c.sex==='m'?'boy':c.sex==='f'?'girl':'sex not set'} · ${fmt(t.w,1)} kg${t.wEst?' (est.)':''}</div></div><button class="mini" data-act="editKid" data-id="${esc(c.id)}">Edit</button></div>`}).join('')}
-  <button class="btn wide" data-act="addKid">Add a child</button>${storageNote()}`;
+  <div id="kidsGrid">${S.children.map(c=>{const t=targets(c);return `<div class="card kidcard">${avatar(c)}<div class="info"><b>${esc(c.name)}</b><div class="note">${ageText(t.m)} · ${c.sex==='m'?'boy':c.sex==='f'?'girl':'sex not set'} · ${fmt(t.w,1)} kg${t.wEst?' (est.)':''}</div></div><button class="mini" data-act="editKid" data-id="${esc(c.id)}">Edit</button></div>`}).join('')}
+  </div><button class="btn wide" data-act="addKid" style="max-width:640px">Add a child</button>${storageNote()}`;
 }
 function renderAbout(){
-  V.innerHTML=`<h1>About Little Plates</h1>
+  V.innerHTML=`<h1>About Little Plates</h1><div class="aboutGrid"><div>
   <div class="card"><h2 style="font-size:17px">How it works</h2><p>Log what each child eats at breakfast, lunch, dinner and snacks. Pick a usual amount (like “1 slice” or “½ cup”) or type grams. The plate fills as food groups are covered. After 7 days of meals, the week check compares the average day with Australian targets and suggests foods and meals for any gaps.</p></div>
   <div class="card"><h2 style="font-size:17px">Where the numbers come from</h2>
   <p><b>Food group serves:</b> <a href="https://www.eatforhealth.gov.au/food-essentials/how-much-do-we-need-each-day/recommended-number-serves-children-adolescents-and-toddlers" target="_blank" rel="noopener">Australian Dietary Guidelines (NHMRC, 2013)</a>. A revised edition is out for consultation until February 2027.</p>
   <p><b>Nutrients:</b> <a href="https://www.eatforhealth.gov.au/nutrient-reference-values" target="_blank" rel="noopener">Nutrient Reference Values for Australia and New Zealand</a> (RDI or adequate intake for the age group). Energy uses the NRV equations with weight and height.</p>
   <p><b>Food values:</b> typical values per 100 g rounded from the <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">Australian Food Composition Database (FSANZ)</a>. Brands and recipes vary.</p>
   <p><b>Estimated weight and height:</b> WHO growth standard medians to age 2 and CDC medians after, as used on Australian growth charts.</p></div>
-  <div class="card"><h2 style="font-size:17px">What is from the standards, and what is estimated</h2>
+  </div><div><div class="card"><h2 style="font-size:17px">What is from the standards, and what is estimated</h2>
   <p><b>From the standards:</b> food group serve targets and serve sizes (Australian Dietary Guidelines), nutrient targets for protein, fibre, calcium, iron, zinc and vitamin C, the sodium upper limit, the energy and macronutrient guidance, the 600 kJ “sometimes food” serve, and the safety reminders below.</p>
   <p><b>Our estimates and choices:</b> the nutrition values of foods (typical values, not the official database), how mixed dishes split into food groups, the usual amounts, the “on track / a bit low / low” cut-offs (90% and 70% of target), averaging the last 7 logged days, the energy warning below 75%, the foods and meal ideas suggested, weight and height when not entered (growth chart medians), and averaging boy and girl targets when sex is not set. Where a guideline gives a range of serves, we use the lower number.</p></div>
   <div class="card"><h2 style="font-size:17px">Safety reminders</h2><ul style="margin:0;padding-left:20px"><li>No honey before 12 months.</li><li>No whole nuts, popcorn or hard raw pieces before 5 years; quarter grapes and cherry tomatoes.</li><li>Cow’s milk as a main drink from 12 months; full cream until 2 years.</li><li>Offer common allergy foods, including smooth peanut butter and egg, in the first year (ASCIA advice).</li></ul></div>
-  <div class="card"><p style="margin:0">This app gives general guidance, not medical advice. Talk to your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div>
-  ${storageNote()}<p class="status">Version 5</p>`;
+  <div class="card"><p style="margin:0">This app gives general guidance, not medical advice. Talk to your GP, paediatrician, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div></div></div>
+  ${storageNote()}<p class="status">Version 6</p>`;
 }
 
 /* ---------- SHEETS ---------- */
@@ -949,6 +1042,7 @@ document.addEventListener('click',e=>{
   if(S.mode==='loading')return;
   if(a==='addKid')return kidSheet();
   if(a==='editKid')return kidSheet(S.children.find(c=>c.id===b.dataset.id));
+  if(a==='sync')return syncSheet();
   if(a==='prev'){S.date=addDays(S.date,-1);render();return}
   if(a==='wprev'){S.weekEnd=addDays(S.weekEnd,-7);render();return}
   if(a==='wnext'){S.weekEnd=addDays(S.weekEnd,7);if(S.weekEnd>today())S.weekEnd=today();render();return}
