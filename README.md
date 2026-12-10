@@ -9,7 +9,7 @@ It is a single static page (`index.html`) with no build step, so GitHub Pages ca
 - Add more than one child, with date of birth, sex, and optional height and weight. If height or weight is left blank, the median for the child's age is used.
 - Log food in grams or in usual amounts such as "1 slice", "½ cup" or "1 feed", with a multiplier.
 - Type-ahead search over about 160 common Australian foods. It matches other names too and puts foods you've used before first.
-- Reuse past entries, copy yesterday's meal, and add your own foods based on a similar listed food.
+- Build a meal from several foods with + buttons, re-add meals you've had before, copy yesterday's meal, and add your own foods based on a similar listed food.
 - A divided plate shows the day's serves for each food group.
 - A week check opens after 7 logged days. It shows shortfalls in food groups and nutrients, suggests foods and meal ideas that suit the child's age, and flags high sodium or a lot of "sometimes" foods.
 
