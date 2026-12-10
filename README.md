@@ -6,7 +6,7 @@ It is a single static page (`index.html`) with no build step, so GitHub Pages ca
 
 ## Features
 
-- Add more than one child, with date of birth, sex, and optional height and weight. If height or weight is left blank, the median for the child's age is used.
+- Add more than one child, with an optional photo, date of birth, sex, and optional height and weight. If height or weight is left blank, the median for the child's age is used.
 - Log food in grams or in usual amounts such as "1 slice", "½ cup" or "1 feed", with a multiplier.
 - Type-ahead search over about 260 common Australian foods, with amounts that suit each food (pieces, cups, ml or grams). It matches other names too and puts foods you've used before first.
 - Build a meal from several foods with + buttons, re-add meals you've had before, copy yesterday's meal, and add your own foods based on a similar listed food.
@@ -14,7 +14,7 @@ It is a single static page (`index.html`) with no build step, so GitHub Pages ca
 - CSV import (template and food list downloadable) and CSV export.
 - Editable custom foods (name and amount options) and developer options (test data, clear data).
 - A divided plate shows the day's serves for each food group.
-- A week check opens after 7 logged days. It shows shortfalls in food groups and nutrients, suggests foods and meal ideas that suit the child's age, and flags high sodium or a lot of "sometimes" foods.
+- A dated week check opens after 7 logged days, and you can step back through earlier weeks. It shows shortfalls in food groups and nutrients, suggests foods and meal ideas that suit the child's age, and flags high sodium or a lot of "sometimes" foods.
 
 ## Data sources
 

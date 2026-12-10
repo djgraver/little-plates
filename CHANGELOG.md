@@ -2,6 +2,15 @@
 
 Informal versions. Each version also has a branch of the same name (`v1`, ...).
 
+## v5 (2026-12-10)
+
+- Week check is dated (e.g. "4 Dec – 10 Dec") with ‹ › buttons to go back week by week, and a "back to this week" link.
+- Daily averages: the status label no longer overlaps the values.
+- "Show more detail" is now a clear button with an arrow.
+- Children can have a profile photo (cropped square and shrunk on the device), shown on the child buttons and in the Children list.
+- Colour styles show in 2 rows of 3.
+- Every sheet (Settings, add food, etc.) has a × close button at the top right.
+
 ## v4 (2026-12-10)
 
 - Settings → My foods: rename custom foods and set their amount options (name + grams/ml, reorder, add, remove), or delete them. Renaming updates entries already logged. Also reachable from a custom food's amount screen.
