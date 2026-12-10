@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little Plates</title>
+<meta name="claude:search" content="A mobile food log for parents that records what each child eats at breakfast, lunch, dinner and snacks, with type-ahead food suggestions and usual serve sizes. It compares a week of meals with Australian food group serves and nutrient reference values and suggests foods and meals to fill gaps. Bright, friendly design built around a divided child's plate that fills as food is logged. Similar to a nutrition tracker or meal diary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, plain-spoken helper for tired parents; big type, few words, no jargon.
+IDEA: a child's divided plate, each section filling as the day's food goes in.
+PICTURE: the plate itself, five wedges (veg, fruit, grains, protein, dairy) on a tomato-red mat.
+COLOUR and TYPE: white plates on a tomato band, food-group colours for wedges; Nunito, rounded and friendly.
+LAYOUT: one column for phones, plate first, meals as stacked cards, bottom tab bar; sheets slide up for adding food.
+*/
+:root{color-scheme:light;--bg:#fffaf5;--card:#ffffff;--ink:#2b1d16;--soft:#76655b;--line:#efe3d8;--mat:#e2553a;--accent:#c2401f;--v:#3f9a4a;--f:#ef8a1c;--g:#c99a1e;--m:#8d4b9e;--d:#2f7fc1;--ok:#2e8540;--warn:#b86a00;--low:#c0392b;--tint:#fbefe6;--matInk:#fff;--btnInk:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17120f;--card:#231c18;--ink:#f6ece4;--soft:#b9a89c;--line:#3a2f29;--mat:#8f2f1d;--accent:#ff8a6a;--v:#6cc777;--f:#ffae54;--g:#e6bf4f;--m:#c58bd6;--d:#6fb3ee;--ok:#7bd18b;--warn:#ffbf5e;--low:#ff8b7d;--tint:#2d241f;--btnInk:#2b1d16}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17120f;--card:#231c18;--ink:#f6ece4;--soft:#b9a89c;--line:#3a2f29;--mat:#8f2f1d;--accent:#ff8a6a;--v:#6cc777;--f:#ffae54;--g:#e6bf4f;--m:#c58bd6;--d:#6fb3ee;--ok:#7bd18b;--warn:#ffbf5e;--low:#ff8b7d;--tint:#2d241f;--btnInk:#2b1d16}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--mat);color:var(--matInk);padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+.top .row{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.brand{font-weight:900;font-size:20px;letter-spacing:-.01em;flex:1}
+.kids{display:flex;gap:8px;overflow-x:auto;max-width:720px;margin:10px auto 0;padding-bottom:2px;scrollbar-width:none}
+.kid{flex:none;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:99px;padding:6px 14px;min-height:40px;font-weight:800}
+.kid[aria-pressed=true]{background:#fff;color:#a8331a;border-color:#fff}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+h1{font-size:28px;line-height:1.1;margin:18px 0 4px;font-weight:900;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;margin:0;font-weight:900}
+.sub{color:var(--soft);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.datebar{display:flex;align-items:center;gap:8px;margin-top:14px}
+.datebar h1{flex:1;margin:0;text-align:center;font-size:24px}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:900;line-height:1}
+.platewrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center}
+.plate svg{width:100%;height:auto;display:block}
+.plate text{font:800 15px Nunito,system-ui,sans-serif;fill:var(--ink)}
+.rows{display:grid;gap:8px}
+.grow{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.bar{height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--soft);font-size:14px}
+.meal{padding:0;overflow:hidden}
+.meal header{display:flex;align-items:center;gap:8px;padding:14px 16px 6px}
+.meal header h2{flex:1}
+.meal ul{list-style:none;margin:0;padding:0 8px}
+.meal li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 8px;min-height:48px}
+.meal li:first-child button{border-top:0}
+.meal li .nm{flex:1;font-weight:700}
+.meal li .amt{color:var(--soft);font-size:14px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.add{display:block;width:calc(100% - 16px);margin:6px 8px 10px;border:2px dashed var(--line);background:none;border-radius:14px;min-height:48px;font-weight:800;color:var(--accent)}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:700;color:var(--accent)}
+.btn{border:0;background:var(--accent);color:var(--btnInk);border-radius:14px;padding:12px 18px;min-height:48px;font-weight:800}
+.btn.ghost{background:var(--tint);color:var(--ink)}
+.btn.danger{background:var(--low)}
+.btn.wide{width:100%}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{flex:1;max-width:180px;background:none;border:0;padding:10px 4px 12px;min-height:60px;font-weight:800;font-size:14px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--accent)}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,10,5,.45);z-index:10;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;z-index:11;padding:8px 16px calc(20px + env(safe-area-inset-bottom));display:none;max-width:720px;margin:0 auto}
+.sheet.open,.sheet-bg.open{display:block}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.sheet h2{margin-bottom:10px}
+@media (prefers-reduced-motion:no-preference){.sheet.open{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+.search{width:100%;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:52px}
+.search:focus{border-color:var(--accent);outline:none}
+.sugs{list-style:none;margin:8px 0 0;padding:0}
+.sugs button{width:100%;text-align:left;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;min-height:50px}
+.sugs .nm{flex:1;font-weight:700}
+.sugs .hint{color:var(--soft);font-size:13px;white-space:nowrap}
+.sugs mark{background:none;color:var(--accent);font-weight:900}
+.lbl{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.field{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);min-height:48px;font-size:16px}
+.gramsrow{display:flex;gap:8px;align-items:center}
+.gramsrow .field{max-width:140px;text-align:right}
+.preview{background:var(--tint);border-radius:14px;padding:12px;margin:14px 0;font-size:15px}
+.note{font-size:14px;color:var(--soft)}
+.warnbox{border-left:4px solid var(--warn);background:var(--tint);padding:10px 12px;border-radius:8px;font-size:15px;margin:10px 0}
+.progress{display:flex;gap:6px;margin:12px 0}
+.progress i{flex:1;height:14px;border-radius:99px;background:var(--tint)}
+.progress i.on{background:var(--ok)}
+.nrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.4em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.nrow:first-of-type{border-top:0}
+.tag{font-size:12px;font-weight:900;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.t-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.t-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.t-low{background:color-mix(in srgb,var(--low) 18%,transparent);color:var(--low)}
+.gap{border-left:5px solid var(--low)}
+.gap h3{margin:0 0 4px;font-size:18px}
+.gap ul{margin:6px 0 0;padding-left:20px}
+.idea{display:block;padding:10px 0;border-top:1px solid var(--line)}
+.idea b{display:block}
+.kidcard{display:flex;align-items:center;gap:12px}
+.kidcard .av{width:48px;height:48px;border-radius:50%;background:var(--mat);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;flex:none}
+.kidcard .info{flex:1}
+.empty{text-align:center;padding:28px 10px}
+.status{font-size:13px;color:var(--soft);text-align:center;margin:16px 0}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:560px){.platewrap{grid-template-columns:minmax(0,1fr)}.plate{max-width:340px;margin:0 auto;width:100%}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row"><div class="brand">Little Plates</div><button class="kid" id="addKidTop" type="button" aria-label="Add a child">+ Child</button></div>
+  <div class="kids" id="kids" role="group" aria-label="Choose child"></div>
+</header>
+<main id="view"><p class="status">Loading your log…</p></main>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="today" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>Today</button>
+  <button data-tab="week" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Week check</button>
+  <button data-tab="kids" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/></svg>Children</button>
+  <button data-tab="about" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="grab"></div><div id="sheetBody"></div></section>
+
+<script>
+{
+/* ---------- FOOD DATA ----------
+Per 100 g: kJ, protein g, fat g, carbs g, fibre g, calcium mg, iron mg, zinc mg, vitamin C mg, sodium mg.
+Groups: serves per 100 g (v veg/legumes, f fruit, g grains, m lean meat/alternatives, d milk/yoghurt/cheese).
+Flags: x = sometimes food, h = not before 12 months, c = choking risk under 5 when whole, i = infant milk.
+Values are typical Australian values rounded from the Australian Food Composition Database (FSANZ) and manufacturer averages. */
+const RAW=`White bread|toast,sandwich|1030,8.5,2.5,45,2.7,60,1.3,0.7,0,430|g2.5|1 slice:35,½ slice:17,1 toast finger:8|
+Wholemeal bread|brown bread,toast,sandwich|980,9.5,2.5,40,6.5,60,2,1.5,0,420|g2.5|1 slice:35,½ slice:17,1 toast finger:8|
+Multigrain bread|grain bread,toast|1000,9.5,3.5,41,5.5,70,1.8,1.2,0,410|g2.5|1 slice:35,½ slice:17|
+Raisin toast|fruit bread|1100,8,3,50,4,60,1.4,0.8,0,300|g2.5|1 slice:35,½ slice:17|
+Bread roll|bun|1080,9,3,47,2.7,60,1.3,0.7,0,450|g2.5|1 small roll:45,1 roll:65|
+Wrap or tortilla|burrito,mountain bread|1250,8.5,6,50,3,70,1.4,0.7,0,500|g2.5|½ wrap:30,1 wrap:60|
+Crumpet||790,5,0.6,39,2,90,0.8,0.4,0,640|g1.6|1 crumpet:50|
+English muffin||950,9,2,44,2.5,120,1.4,0.7,0,420|g2.5|½ muffin:33,1 muffin:65|
+Wheat biscuit cereal|weet-bix,weetbix,vita brits,cereal|1500,12,1.4,67,11,35,11.7,2.6,0,270|g3.3|1 biscuit:15,2 biscuits:30,3 biscuits:45|
+Porridge made with water|oats,oatmeal|260,2.4,1.4,10,1.5,10,0.8,0.6,0,3|g0.83|¼ cup:60,½ cup:120,1 cup:240|
+Porridge made with milk|oats,oatmeal|400,4.8,3,12,1,100,0.5,0.6,0,40|g0.5,d0.2|¼ cup:60,½ cup:120,1 cup:240|
+Rolled oats (dry)|overnight oats,oats|1600,12,8.5,58,10,45,4,2.5,0,3|g3.3|2 tbsp:15,¼ cup:25,½ cup:45|
+Baby rice cereal, iron-fortified (made up)|farex,infant cereal,baby cereal|380,2,1.5,15,0.2,100,2.5,0.5,10,15|g0.6|1 tbsp:15,2 tbsp:30,¼ cup:60,½ cup:120|
+Corn flakes|cornflakes,cereal|1600,7,0.6,84,3,5,10,0.3,0,600|g3.3|½ cup:15,1 cup:30|x
+Puffed rice cereal|rice bubbles,cereal|1650,7,1,85,1,10,10,1,0,600|g3.3|½ cup:15,1 cup:30|x
+Muesli|granola,cereal|1600,10,7,60,8,50,3,2,0,20|g3.3|¼ cup:30,½ cup:60|
+Rice, white, cooked|rice|560,2.6,0.3,29,0.4,4,0.2,0.5,0,2|g1.05|2 tbsp:25,¼ cup:45,½ cup:95,1 cup:190|
+Rice, brown, cooked|rice|590,2.8,0.9,29,1.6,8,0.4,0.7,0,3|g1.05|2 tbsp:25,¼ cup:45,½ cup:95,1 cup:190|
+Pasta, cooked|spaghetti,macaroni,penne,noodles|600,5,0.6,30,1.8,7,0.5,0.5,0,2|g1.25|¼ cup:40,½ cup:80,1 cup:160|
+Pasta, wholemeal, cooked|spaghetti,penne|590,5.5,0.9,26,4,15,1.4,1,0,4|g1.25|¼ cup:40,½ cup:80,1 cup:160|
+Egg noodles, cooked|noodles,hokkien|580,4.5,1,27,1.2,10,0.5,0.4,0,5|g1.25|¼ cup:40,½ cup:80,1 cup:160|
+Couscous, cooked||470,3.8,0.2,23,1.4,8,0.4,0.3,0,5|g1.25|¼ cup:40,½ cup:80|
+Quinoa, cooked||500,4.4,1.9,21,2.8,17,1.5,1.1,0,7|g1.25|¼ cup:40,½ cup:80|
+Polenta, cooked|cornmeal|300,1.6,0.3,15,0.6,2,0.3,0.2,0,1|g1|¼ cup:60,½ cup:120|
+Rice crackers|crackers|1650,7.5,2,83,1.5,10,0.6,1.2,0,400|g3|5 crackers:10,10 crackers:20|
+Wholegrain crispbread|vita-weat,crackers,ryvita|1650,11,6,64,9,30,2.7,2,0,450|g3|1 cracker:7,2 crackers:14,4 crackers:28|
+Rice or corn cakes|corn thins,rice cake|1600,8,3,80,4,8,1.5,1.5,0,150|g3|1 cake:6,2 cakes:12|
+Popcorn, plain|popcorn|1600,12,4.5,64,14,10,3,3,0,8|g3.3|1 cup:8,2 cups:16|c
+Pikelet|pancake,hotcake|1040,6.5,6,38,1.2,90,0.8,0.5,0,400|g1.5|1 pikelet:20,1 pancake:50|
+Teething rusk|rusk,baby biscuit|1700,9,5,77,2,300,4,1,0,90|g2.5|1 rusk:17|
+Plain sweet biscuit|arrowroot,milk arrowroot,cookie,marie|1850,7,10,77,2,30,1.5,0.5,0,230|g0|1 biscuit:8,2 biscuits:16|x
+Banana bread||1400,5,13,50,2,30,1,0.4,1,270|g0|½ slice:40,1 slice:80|x
+Muffin or cake|cupcake,cake,muffin|1500,5,16,50,1.5,60,1,0.4,1,300|g0|1 mini muffin:25,1 muffin:80,1 slice cake:60|x
+Muesli bar|snack bar,granola bar|1800,6,15,65,4,30,1.5,1,0,100|g0|1 bar:30|x
+Broccoli, cooked|broccolini|120,3.5,0.4,2,3.3,35,0.7,0.4,65,15|v1.33|1 floret:10,¼ cup:35,½ cup:75|
+Carrot, cooked||120,0.8,0.2,5.5,3,30,0.3,0.2,3,50|v1.33|1 stick:10,¼ cup:35,½ cup:75|
+Carrot, raw|carrot sticks|140,0.9,0.2,6,3,30,0.3,0.2,5,40|v1.33|1 stick:10,½ carrot:40,1 carrot:80|c
+Pumpkin, cooked|butternut|220,1.5,0.5,9.5,1.6,15,0.4,0.3,10,2|v1.33|1 tbsp:20,¼ cup:40,½ cup:75|
+Sweet potato, cooked|kumara|330,1.8,0.1,17,2.8,25,0.5,0.3,18,30|v1.33|1 tbsp:20,¼ cup:40,½ cup:75|
+Potato, boiled or baked|spud,potatoes|280,2.3,0.1,14,1.6,5,0.4,0.3,13,5|v1.33|1 small piece:20,½ potato:75,1 potato:150|
+Mashed potato|mash|380,2,3.5,13,1.4,25,0.3,0.3,9,150|v1.2|2 tbsp:40,¼ cup:55,½ cup:110|
+Peas, cooked|green peas,frozen peas|290,5.5,0.4,8,5.5,25,1.4,0.9,15,3|v1.33|1 tbsp:15,¼ cup:40,½ cup:75|
+Corn kernels|sweetcorn,corn on the cob|400,3.3,1.3,17,3,3,0.5,0.6,6,2|v1.33|1 tbsp:15,¼ cup:40,½ cob:60|
+Green beans, cooked|beans|110,1.9,0.2,3,3,40,0.8,0.3,9,2|v1.33|3 beans:15,¼ cup:35,½ cup:75|
+Cauliflower, cooked||100,2,0.3,2.5,2.3,15,0.3,0.2,40,15|v1.33|1 floret:12,½ cup:75|
+Zucchini, cooked|courgette|70,1.2,0.2,1.8,1.2,15,0.4,0.3,10,2|v1.33|¼ cup:40,½ cup:75|
+Spinach, cooked|silverbeet|100,3,0.3,1,2.5,120,2.6,0.6,10,70|v1.33|1 tbsp:20,¼ cup:45|
+Baby spinach, raw|spinach,salad leaves|90,2.5,0.4,1,2.2,60,2.2,0.5,28,50|v1.33|handful:15,1 cup:30|
+Lettuce|salad,cos|60,1,0.2,1.5,1.5,20,0.5,0.2,7,10|v1.33|1 leaf:10,1 cup:40|
+Cucumber||50,0.6,0.1,2,0.7,15,0.2,0.2,5,3|v1.33|2 slices:20,1 stick:15,¼ cucumber:50|
+Tomato|cherry tomato|80,0.9,0.2,2.8,1.3,8,0.3,0.2,14,5|v1.33|1 cherry tomato:15,½ tomato:60,1 tomato:120|
+Capsicum, red|bell pepper,red pepper|120,1,0.3,5,1.7,8,0.4,0.2,140,2|v1.33|1 strip:10,¼ capsicum:40|
+Snow peas||150,2.8,0.2,4,2.6,40,1,0.3,60,3|v1.33|3 snow peas:15,½ cup:40|
+Mushrooms, cooked|mushroom|110,3,0.4,0.5,2.5,3,0.4,0.5,1,5|v1.33|1 mushroom:15,¼ cup:40|
+Avocado|guacamole|870,1.9,22,0.5,3.5,10,0.5,0.4,7,4|v1.33|1 tbsp:15,¼ avocado:40,½ avocado:80|
+Beetroot, canned|beets|200,1,0.1,9,2,15,0.6,0.3,3,200|v1.33|1 slice:15,¼ cup:40|
+Mixed frozen vegetables|mixed veg,veggies|260,3,0.5,8,4,25,0.8,0.5,12,30|v1.33|2 tbsp:25,¼ cup:40,½ cup:75|
+Vegetable puree (baby)|baby food,veggie pouch,puree|200,1.2,0.3,8,2,20,0.4,0.2,10,20|v1.33|1 tbsp:15,1 frozen cube:20,1 pouch:120|
+Pumpkin soup|soup|220,1.5,2.5,6,1.2,30,0.3,0.2,6,250|v0.8|½ cup:125,1 cup:250|
+Baked beans|beans,canned beans|350,4.7,0.5,11,5,40,1.3,0.6,1,380|v0.67,m0.33|2 tbsp:35,¼ cup:65,½ cup:130|
+Chickpeas, canned|garbanzo|480,6.5,2,14,6,40,1.4,1,0,230|v0.67,m0.33|2 tbsp:25,¼ cup:40,½ cup:80|
+Lentils, cooked|red lentils|450,7,0.5,13,4,15,2.2,1,1,3|v0.67,m0.33|2 tbsp:25,¼ cup:50,½ cup:100|
+Kidney beans, canned|beans,black beans|420,7,0.5,12,6,35,1.7,0.8,0,250|v0.67,m0.33|2 tbsp:25,¼ cup:45,½ cup:90|
+Edamame|soy beans|500,11,5,9,5,60,2.3,1.4,6,6|v0.67,m0.33|10 beans:15,¼ cup:40|
+Lentil dhal|dal,dahl|450,6,3,13,3.5,25,1.8,0.9,2,200|v0.5,m0.3|¼ cup:60,½ cup:125|
+Hummus|houmous,dip|1050,7,17,10,5.5,40,2,1.3,1,380|m0.5|1 tsp:7,1 tbsp:20,2 tbsp:40|
+Banana||380,1.3,0.3,20,2.4,5,0.3,0.2,8,1|f0.67|¼ banana:30,½ banana:60,1 small:100,1 medium:120|
+Apple||230,0.3,0.1,12,2.4,4,0.2,0.1,6,1|f0.67|1 slice:15,½ apple:75,1 apple:150|c
+Pear||230,0.3,0.1,12,2.6,6,0.2,0.1,3,2|f0.67|1 slice:15,½ pear:80,1 pear:160|
+Mandarin|clementine|200,0.8,0.2,9.6,1.8,30,0.2,0.1,40,2|f0.67|2 segments:20,1 mandarin:75|
+Orange||180,1,0.1,8.5,2,30,0.2,0.1,50,2|f0.67|1 wedge:25,½ orange:65,1 orange:130|
+Strawberries|strawberry,berries|120,0.7,0.2,4.5,2,15,0.5,0.2,55,6|f0.67|1 strawberry:12,½ cup:75,1 cup:150|
+Blueberries|blueberry,berries|240,0.7,0.3,12,2.4,6,0.3,0.2,10,1|f0.67|10 berries:15,¼ cup:35,½ cup:75|c
+Raspberries|raspberry,berries|190,1.2,0.6,5,6.5,25,0.7,0.4,26,1|f0.67|5 berries:20,½ cup:60|
+Mixed berries, frozen|berries|180,1,0.3,7,3.5,15,0.6,0.2,25,2|f0.67|2 tbsp:20,¼ cup:35,½ cup:75|
+Grapes||270,0.6,0.2,15,0.9,10,0.3,0.1,4,2|f0.67|5 grapes:25,½ cup:80|c
+Watermelon||130,0.5,0.2,7,0.5,7,0.2,0.1,8,1|f0.67|1 small wedge:100,1 cup:150|
+Rockmelon|cantaloupe,melon|150,0.7,0.2,7,1,10,0.2,0.2,35,15|f0.67|1 slice:60,1 cup:150|
+Kiwifruit|kiwi|230,1.1,0.4,10,3,30,0.3,0.1,90,4|f0.67|½ kiwi:40,1 kiwi:75|
+Mango||260,0.8,0.3,14,1.6,10,0.2,0.1,35,2|f0.67|1 slice:30,1 cheek:100|
+Pineapple||210,0.5,0.1,11,1.4,15,0.3,0.1,45,1|f0.67|1 piece:20,½ cup:80|
+Peach or nectarine|peach,nectarine|170,1,0.2,8.5,1.6,6,0.3,0.2,6,1|f0.67|1 slice:20,1 peach:130|
+Plum||190,0.7,0.3,9,1.5,6,0.2,0.1,9,1|f0.67|1 plum:65|
+Cherries|cherry|260,1,0.2,13,1.6,13,0.4,0.1,7,1|f0.67|5 cherries:30,½ cup:75|c
+Fruit salad||230,0.8,0.2,12,1.8,12,0.3,0.1,30,3|f0.67|¼ cup:40,½ cup:80,1 cup:160|
+Canned fruit in juice|tinned peaches,diced fruit|200,0.5,0.1,11,1.2,5,0.3,0.1,4,5|f0.67|1 snack cup:120,½ cup:120|
+Stewed apple|apple puree,applesauce|200,0.2,0.1,11,2,4,0.2,0.1,3,2|f0.67|1 tbsp:20,¼ cup:60,½ cup:120|
+Fruit puree pouch|fruit pouch,baby food,puree|220,0.4,0.2,12,1.5,5,0.2,0.1,20,3|f0.67|1 pouch:120|
+Sultanas or raisins|raisins,dried fruit|1250,3,0.5,73,4,50,1.8,0.3,1,20|f3.33|1 tbsp:12,1 mini box:14|
+Dried apricots|dried fruit|1000,4,0.5,55,7,50,3,0.4,1,10|f3.33|1 apricot:8,4 apricots:30|
+Prunes|dried plum|900,2.5,0.4,50,7,40,0.9,0.4,0,3|f3.33|1 prune:8,3 prunes:24|
+Orange juice|juice,fruit juice|180,0.6,0.1,9,0.2,10,0.1,0.05,40,5|f0.8|small glass:125,1 cup:250|x
+Beef mince, cooked|mince,ground beef|900,26,12,0,0,10,2.7,5.8,0,70|m1.54|1 tbsp:15,¼ cup:50,½ cup:100|
+Beef steak, cooked|beef,steak,roast beef|800,30,7,0,0,6,3,5.5,0,60|m1.54|1 small strip:15,palm-size piece:65|
+Lamb, cooked|lamb chop,roast lamb,cutlet|950,28,12,0,0,10,2.3,4.5,0,70|m1.54|1 small strip:15,1 cutlet (meat):35,palm-size piece:65|
+Pork, cooked|pork chop,roast pork|820,30,8,0,0,8,1,3,0,60|m1.54|1 small strip:15,palm-size piece:65|
+Kangaroo, cooked|roo|600,30,2,0,0,5,4,3.6,0,50|m1.54|1 small strip:15,palm-size piece:65|
+Chicken breast, cooked|chicken|700,31,4,0,0,8,0.5,1,0,60|m1.25|1 small strip:15,¼ cup shredded:35,½ cup:70|
+Chicken thigh or drumstick, cooked|chicken,drumstick,roast chicken|800,27,9,0,0,10,1,2.5,0,85|m1.25|1 small strip:15,1 drumstick (meat):60,½ cup:70|
+Chicken schnitzel|schnitzel,crumbed chicken|1000,22,10,13,0.8,20,1,1,0,350|m0.9,g0.4|1 strip:30,½ schnitzel:75|
+Chicken nuggets|nuggets|1050,15,15,15,1,15,0.6,0.6,0,500|m0.5|1 nugget:18,4 nuggets:72|x
+White fish, cooked|fish,barramundi,flathead,snapper,hoki|450,23,1.5,0,0,15,0.3,0.5,0,90|m1|1 tbsp flaked:15,½ fillet:60,1 fillet:120|
+Salmon, cooked|fish,salmon fillet|850,25,12,0,0,12,0.5,0.5,0,50|m1|1 tbsp flaked:15,½ fillet:60,1 fillet:120|
+Tuna, canned in springwater|tuna|450,25,1,0,0,10,1,0.7,0,350|m1|1 tbsp:15,small can:70|
+Salmon, canned (with bones)|tinned salmon|650,21,8,0,0,230,0.9,0.8,0,400|m1|1 tbsp:15,small can:70|
+Sardines, canned|sardine|900,24,13,0,0,380,2.5,2,0,400|m1|1 sardine:20,small can:70|
+Fish fingers|fish sticks|900,12,9,18,1,20,0.5,0.4,0,350|m0.5,g0.6|1 finger:25,3 fingers:75|
+Egg, boiled or poached|egg,eggs,poached|600,13,10,0.5,0,45,1.7,1.1,0,140|m0.83|½ egg:25,1 egg:52,2 eggs:104|
+Scrambled egg or omelette|egg,eggs,omelet|650,11.5,11,1.5,0,70,1.4,1,0,190|m0.75|2 tbsp:30,1 egg's worth:60,2 eggs' worth:120|
+Tofu, firm|bean curd|520,12,7,1,1,320,2,1.2,0,10|m0.6|2 cubes:30,¼ cup:60,½ cup:120|
+Peanut butter|nut butter,peanut paste|2550,25,50,13,8,40,1.7,3,0,400|m3.33|thin spread:5,1 tsp:7,1 tbsp:20|
+Almond or other nut butter|almond butter,nut paste|2600,21,55,8,10,270,3.5,3,0,10|m3.33|thin spread:5,1 tsp:7,1 tbsp:20|
+Mixed nuts|nuts,almonds,cashews|2600,18,54,8,7,100,3,3.5,0,5|m3.33|small handful:30|c
+Meatballs, home-made|rissoles,meatball|950,18,14,6,0.5,30,2.2,4,1,350|m1,g0.2|1 meatball:20,3 meatballs:60|
+Spaghetti bolognese|bolognaise,spag bol,pasta sauce|520,7,4,15,1.8,20,1,1.3,4,160|g0.6,m0.25,v0.4|¼ cup:60,½ cup:125,1 cup:250|
+Beef and vegetable casserole|stew,casserole|400,9,4,4,1.3,15,1.4,2.5,5,200|m0.5,v0.5|¼ cup:60,½ cup:125,1 cup:250|
+Shepherd's pie|cottage pie|450,6,4.5,9,1.5,25,1,1.5,6,200|m0.3,v0.6|¼ cup:60,½ cup:125,1 cup:250|
+Lasagne|lasagna|650,9,7,12,1.2,100,1,1.6,3,300|g0.4,m0.3,d0.2,v0.2|small piece:100,1 piece:200|
+Macaroni cheese|mac and cheese|700,8,7,18,1,150,0.5,1,0,300|g0.6,d0.3|¼ cup:60,½ cup:120|
+Chicken and veg stir-fry with rice|stir fry,stirfry|520,7,3.5,17,1.3,15,0.5,0.7,12,220|g0.5,m0.3,v0.5|½ cup:120,1 cup:240|
+Fried rice||700,5,6,23,1.2,20,0.6,0.6,5,400|g0.8,v0.3,m0.1|¼ cup:50,½ cup:100,1 cup:200|
+Sushi roll|sushi,hand roll|650,5,2,30,0.7,10,0.4,0.5,1,350|g1,m0.15|1 small piece:25,1 hand roll:100|
+Tacos, beef|taco,nachos|900,10,10,15,2,90,1.3,2,5,350|g0.5,m0.4,v0.4,d0.2|1 taco:90|
+Chicken noodle soup|soup|180,3,1,4,0.6,10,0.3,0.3,3,250|m0.1,v0.2,g0.1|½ cup:125,1 cup:250|
+Home-made pizza|pizza|1000,11,8,30,2,160,1,1.2,3,550|g1,d0.3,v0.1|½ slice:40,1 slice:80|
+Meat and vegetable puree (baby)|baby food,meat pouch,puree|300,4,2,6,1.3,15,0.9,1.1,2,30|m0.3,v0.6|1 tbsp:15,1 frozen cube:20,1 pouch:120|
+Ham|deli meat,sliced meat|450,18,3,1,0,8,0.7,1.8,0,1100|m0|1 slice:15|x
+Sausage, cooked|sausages,snag,frankfurt|1100,13,20,6,0.5,30,1.5,2,0,750|m0|1 thin sausage:40,½ sausage:20|x
+Meat pie|pie,party pie|1100,8,15,25,1.3,20,1.2,1.5,0,450|m0|1 party pie:40,1 pie:175|x
+Sausage roll||1300,8,20,25,1.3,25,1,1,0,550|m0|1 party roll:30,1 roll:120|x
+Milk, full cream|milk,whole milk,cows milk|270,3.3,3.4,4.7,0,115,0.05,0.4,1,40|d0.4|splash:30,½ cup:125,small cup:150,1 cup:250|
+Milk, reduced fat|lite milk,low fat milk,skim milk|210,3.6,1.3,5,0,125,0.05,0.4,1,45|d0.4|splash:30,½ cup:125,small cup:150,1 cup:250|
+Flavoured milk|chocolate milk,strawberry milk|330,3.4,1.5,9.5,0,115,0.2,0.4,0,60|d0.4|small carton:250,½ cup:125|x
+Soy milk, calcium-fortified|soy milk,plant milk|250,3.2,3,4.7,0.5,120,0.4,0.3,0,40|d0.4|½ cup:125,1 cup:250|
+Oat milk, calcium-fortified|oat milk,almond milk,plant milk|200,1,1.5,6.5,0.8,120,0.1,0.1,0,40|d0.4|½ cup:125,1 cup:250|
+Yoghurt, plain|yogurt,natural yoghurt|370,5,4,5,0,180,0.1,0.6,1,60|d0.5|1 tbsp:20,2 tbsp:40,1 small tub:100,½ cup:125|
+Yoghurt, Greek|greek yogurt|500,6,9,4,0,120,0.1,0.5,0,40|d0.5|1 tbsp:20,2 tbsp:40,½ cup:125|
+Yoghurt, flavoured|yogurt,fruit yoghurt,yoghurt pouch|400,4.5,3,13,0,150,0.1,0.5,1,55|d0.5|1 kids pouch:70,1 small tub:100,½ cup:125|
+Cheese, cheddar|cheese,tasty cheese|1700,25,33,0.1,0,750,0.2,3.5,0,650|d2.5|1 cube:10,2 tbsp grated:15,1 slice:20|
+Cheese stick|string cheese,mozzarella,cheese stringer|1250,23,22,1,0,600,0.2,3,0,600|d2.5|1 stick:20|
+Ricotta|cottage cheese|600,9,10,2,0,200,0.3,1.2,0,150|d0.83|1 tbsp:20,¼ cup:60|
+Cream cheese|philadelphia|1200,7,30,3,0,90,0.1,0.6,0,350|d0|1 tsp:7,1 tbsp:20|x
+Custard||420,3.5,3,14,0,120,0.1,0.4,0,60|d0.3|¼ cup:60,½ cup:125|
+Ice cream|gelato|800,3.5,10,22,0,120,0.1,0.4,0,70|d0|1 scoop:50|x
+Fruit smoothie with milk|smoothie,milkshake|330,3.5,2.5,12,0.8,110,0.1,0.4,4,40|f0.25,d0.35|½ cup:125,1 cup:250|
+Breast milk|breastfeed,breastfeeding,feed|290,1,4.1,7,0,33,0.05,0.15,4,15||short feed (about 80 ml):80,1 feed (about 150 ml):155,long feed (about 200 ml):205|i
+Infant formula (made up)|formula,bottle|280,1.3,3.5,7.3,0,50,0.8,0.6,9,18||60 ml:62,120 ml:125,180 ml bottle:185,240 ml bottle:245|i
+Water|drink|0,0,0,0,0,0,0,0,0,0||1 cup:250|
+Vegemite or yeast spread|vegemite,promite,marmite|730,26,1,13,7,70,4,4,0,3300||thin scrape:2,1 tsp:5|
+Butter|spread|3000,0.6,81,0.6,0,15,0,0,0,550||1 tsp:5|x
+Margarine spread|marg,spread|2600,0.3,70,0.5,0,10,0,0,0,400||1 tsp:5|
+Olive oil|oil,canola oil|3700,0,100,0,0,0,0,0,0,0||1 tsp:5|
+Honey||1300,0.3,0,82,0,5,0.2,0.2,0,10||1 tsp:7|xh
+Jam|jelly|1100,0.4,0,65,1,10,0.3,0,5,15||1 tsp:7|x
+Tomato sauce|ketchup|450,1.2,0.1,24,1,15,0.5,0.2,10,1000||1 tsp:7,1 tbsp:20|x
+Hot chips|fries,chips|830,3,8,27,3,10,0.7,0.4,10,250||5 chips:25,small serve:100|x
+Potato chips|crisps,chips|2200,6,33,50,4,20,1,0.6,15,600||5 chips:10,small packet:19|x
+Chocolate|choc|2200,7,30,58,2,220,1.5,1,0,80||1 square:5,small bar:15|x
+Soft drink or cordial|soda,lemonade,cordial,cola|180,0,0,10.6,0,3,0,0,0,10||½ cup:125,1 cup:250|x`;
+const KEYS=['kj','p','fat','carb','fib','ca','fe','zn','vc','na'];
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const FOODS=RAW.split('\n').map(l=>{const [n,al,nu,gr,po,fl]=l.split('|');const v=nu.split(',').map(Number);const o={id:slug(n),n,al:(al||'').toLowerCase(),fl:fl||'',grp:{},por:[]};KEYS.forEach((k,i)=>o[k]=v[i]);(gr||'').split(',').forEach(x=>{const m=x.match(/^([vfgmd])([\d.]+)$/);if(m)o.grp[m[1]]=+m[2]});(po||'').split(',').forEach(x=>{const i=x.lastIndexOf(':');if(i>0)o.por.push([x.slice(0,i),+x.slice(i+1)])});return o});
+const FMAP=Object.fromEntries(FOODS.map(f=>[f.id,f]));
+
+/* ---------- MEAL IDEAS ---------- tags: nutrients or food groups each idea helps; a = minimum age in months */
+const IDEAS=[
+['Bolognese with wholemeal pasta','Lean mince sauce with grated carrot and zucchini stirred through.','fe zn p m v g fib',9],
+['Wheat biscuits with milk and berries','Iron-fortified cereal plus vitamin C from fruit helps iron absorption.','fe ca d f fib vc',9],
+['Lentil dhal with rice','Mild red lentil curry; serve with steamed veg or yoghurt.','fe fib zn v m',9],
+['Beef or kangaroo strips with steamed veg','Soft strips to hold, with broccoli and sweet potato.','fe zn p m v vc',7],
+['Scrambled egg on wholemeal toast','Quick breakfast or dinner with protein, iron and fibre.','p fe m g fib',7],
+['Yoghurt with fruit','Plain yoghurt with mashed banana, mango or berries.','ca d f vc',7],
+['Cheese and wholegrain crackers','With cucumber or tomato on the side.','ca d g fib zn',12],
+['Milk smoothie','Milk, yoghurt and banana or frozen berries blended.','ca d f p',12],
+['Salmon or sardine mash on toast','Canned fish with soft bones mashed in adds lots of calcium.','ca p m fe g',9],
+['Tofu and vegetable stir-fry','Firm calcium-set tofu with capsicum, snow peas and noodles.','ca fe p m v vc',12],
+['Baked beans on wholemeal toast','Choose reduced-salt beans.','fib fe v m g',12],
+['Porridge with fruit','Oats cooked in milk, topped with pear or banana.','fib ca d g f',7],
+['Hummus with veggie sticks','Soft-cooked sticks for little ones, raw for older kids.','fib v m vc zn',9],
+['Pumpkin soup with bread','Add a swirl of yoghurt for calcium.','v vc fib g',9],
+['Hidden veg pasta sauce','Blend carrot, zucchini, capsicum and lentils into tomato sauce.','v fib vc fe',9],
+['Fruit platter','Kiwifruit, orange segments, strawberries and melon.','f vc fib',9],
+['Mini meatballs with mash and peas','Beef meatballs with soft veg.','fe zn p m v',9],
+['Chicken and veg fried rice','Use brown rice and lots of peas, corn and carrot.','p g v m',12],
+['Egg and veggie muffins','Eggs baked with grated veg and cheese; good for lunchboxes.','p m v ca d',12],
+['Peanut butter toast with banana','Thinly spread, smooth peanut butter suits babies too.','p m g f zn fib',7],
+['Chickpea and vegetable curry','Mild, with rice and yoghurt.','fib fe v m zn',12],
+['Fish with sweet potato wedges','Baked white fish with wedges and green beans.','p m v vc',9],
+['Lamb with couscous and roast veg','Soft lamb pieces with pumpkin and zucchini.','fe zn p m v g',9],
+['Cheesy macaroni with broccoli','Stir broccoli and peas through.','ca d g v vc',12],
+['Ricotta and fruit on toast','Ricotta with sliced strawberries or pear.','ca d g f',9],
+['Sushi-style rice rolls with tuna and avocado','Lunchbox favourite.','p m g v',24],
+['Weekend pancakes with yoghurt and berries','Wholemeal flour boosts fibre.','g d f ca fib',12],
+['Bean and cheese quesadilla','Mashed kidney beans and cheese in a wrap, cut in strips.','fib ca d g m fe',12]
+];
+
+/* ---------- STANDARDS ---------- */
+const GROUPS=[['v','Veg','Vegetables & legumes'],['f','Fruit','Fruit'],['g','Grains','Grains (mostly wholegrain)'],['m','Protein','Meat, fish, eggs, tofu, legumes, nuts'],['d','Dairy','Milk, yoghurt, cheese & alternatives']];
+const GWORD={v:'veg',f:'fruit',g:'grains',m:'protein foods',d:'dairy'};
+const GNAME=Object.fromEntries(GROUPS.map(g=>[g[0],g[1]]));
+const NUTS=[['kj','Energy','kJ',0],['p','Protein','g',1],['fib','Fibre','g',1],['ca','Calcium','mg',0],['fe','Iron','mg',1],['zn','Zinc','mg',1],['vc','Vitamin C','mg',0]];
+const NNAME={kj:'energy',p:'protein',fib:'fibre',ca:'calcium',fe:'iron',zn:'zinc',vc:'vitamin C',na:'sodium (salt)'};
+const WHY={fe:'Iron supports growth and brain development. Pair iron foods with fruit or veg for vitamin C.',ca:'Calcium builds strong bones and teeth.',zn:'Zinc helps growth and fighting off bugs.',fib:'Fibre keeps tummies regular.',p:'Protein helps muscles and growth.',vc:'Vitamin C helps the body absorb iron and heal.',kj:'Energy keeps them growing; small appetites are normal, so check with your GP if you are worried.',v:'Vegetables bring fibre, vitamins and minerals.',f:'Fruit adds vitamin C and fibre.',g:'Grains give energy; wholegrains add fibre and iron.',m:'Protein foods give iron, zinc and protein.',d:'Dairy foods are the main source of calcium.'};
+/* Medians (WHO to 2 years, CDC 2+), months: [boy kg, girl kg, boy cm, girl cm] */
+const GROW=[[6,7.9,7.3,67.6,65.7],[9,8.9,8.2,72,70.1],[12,9.6,8.9,75.7,74],[18,10.9,10.2,82.3,80.7],[24,12.2,11.5,87.1,85.7],[36,14.3,13.9,96.1,95.1],[48,16.3,16.1,103.3,102.7],[60,18.3,18.2,110,109.4],[72,20.5,20.2,116,115.1],[84,22.9,22.4,121.7,120.8],[96,25.4,25,127.3,126.6],[108,28.1,28.2,132.6,132.5],[120,31.2,31.9,137.8,138.6],[132,35.6,36,143.1,144.8],[144,40,41,149.1,151.2],[156,45,45.8,156.2,156.4],[168,50.8,49.8,163.2,159.8]];
+function median(m,col){m=Math.max(6,Math.min(168,m));for(let i=1;i<GROW.length;i++){const a=GROW[i-1],b=GROW[i];if(m<=b[0]){const t=(m-a[0])/(b[0]-a[0]);return a[col]+(b[col]-a[col])*t}}return GROW[GROW.length-1][col]}
+function ageMonths(dob,ref){const d=new Date(dob+'T00:00:00'),r=ref||new Date();let m=(r.getFullYear()-d.getFullYear())*12+(r.getMonth()-d.getMonth());if(r.getDate()<d.getDate())m--;return m}
+function ageText(m){if(m<0)return 'not born yet';if(m<24)return m+' month'+(m===1?'':'s');const y=Math.floor(m/12),r=m%12;return y+' yr'+(r?' '+r+' mo':'')}
+function targets(c){
+  const m=ageMonths(c.dob);const sx=c.sex;const avg=(b,g)=>sx==='m'?b:sx==='f'?g:(b+g)/2;
+  const wEst=avg(median(m,1),median(m,2)),hEst=avg(median(m,3),median(m,4));
+  const w=+c.weight||wEst,h=(+c.height||hEst)/100,y=m/12;
+  let kcal;
+  if(m<12)kcal=89*w-100+22;else if(m<36)kcal=89*w-100+20;else{const add=m<108?20:25;const b=88.5-61.9*y+1.13*(26.7*w+903*h)+add,g=135.3-30.8*y+1.16*(10*w+934*h)+add;kcal=avg(b,g)}
+  let band,label,T;
+  if(m<12){band='inf';label='7–12 months';T={pk:1.6,fib:0,ca:270,fe:11,zn:3,vc:30,na:0}}
+  else if(m<48){band='1-3';label='1–3 years';T={pk:1.08,fib:14,ca:500,fe:9,zn:3,vc:35,na:1000}}
+  else if(m<108){band='4-8';label='4–8 years';T={pk:0.91,fib:18,ca:700,fe:10,zn:4,vc:35,na:1400}}
+  else{band='9-13';label='9–13 years';T={pk:avg(0.94,0.87),fib:avg(24,20),ca:m<144?1000:1300,fe:8,zn:6,vc:40,na:2000}}
+  let G=null,glabel='';
+  if(m>=12&&m<24){G={v:2,f:0.5,g:4,m:1,d:1};glabel='1–2 years'}
+  else if(m>=24&&m<48){G={v:2.5,f:1,g:4,m:1,d:1.5};glabel='2–3 years'}
+  else if(m>=48&&m<108){G={v:4.5,f:1.5,g:4,m:1.5,d:avg(2,1.5)};glabel='4–8 years'}
+  else if(m>=108&&m<144){G={v:5,f:2,g:avg(5,4),m:2.5,d:avg(2.5,3)};glabel='9–11 years'}
+  else if(m>=144){G={v:avg(5.5,5),f:2,g:avg(6,5),m:2.5,d:3.5};glabel='12–13 years'}
+  return {m,band,label,glabel,w,h:h*100,wEst:!c.weight,hEst:!c.height,kj:Math.round(kcal*4.184/10)*10,p:Math.round(T.pk*w*10)/10,fib:T.fib,ca:T.ca,fe:T.fe,zn:T.zn,vc:T.vc,na:T.na,G};
+}
+
+/* ---------- STATE & STORAGE ---------- */
+const LS='littleplates.v1';
+const S={children:[],custom:[],days:{},sel:null,tab:'today',date:today(),mode:'loading'};
+let db=null,uid=null;const pend={},inflight={};
+function today(){return ymd(new Date())}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function dkey(cid,date){return 'd_'+cid+'_'+date}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({children:S.children,custom:S.custom,days:S.days,sel:S.sel}))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.children=j.children||[];S.custom=j.custom||[];S.days=j.days||{};S.sel=j.sel||null}}catch(e){}}
+function persist(docId){
+  saveLocal();
+  if(S.mode!=='cloud'||!db)return;
+  clearTimeout(pend[docId]);pend[docId]=setTimeout(()=>flush(docId),400);
+}
+async function flush(docId){
+  if(inflight[docId]){pend[docId]=setTimeout(()=>flush(docId),300);return}
+  inflight[docId]=true;
+  try{
+    const ref=db.collection('data/users/'+uid).doc(docId);
+    if(docId==='profile')await ref.set({children:S.children,custom:S.custom,v:1});
+    else{const it=S.days[docId.slice(2)]||[];const [cid,date]=splitKey(docId.slice(2));if(it.length)await ref.set({type:'day',childId:cid,date,items:it});else await ref.delete()}
+  }catch(e){toastMsg('Could not save to your account just now. It is kept on this device.')}
+  inflight[docId]=false;
+}
+function splitKey(k){const i=k.lastIndexOf('_');return [k.slice(0,i),k.slice(i+1)]}
+function dayItems(cid,date){return S.days[cid+'_'+date]||[]}
+function setDay(cid,date,items){const k=cid+'_'+date;if(items.length)S.days[k]=items;else delete S.days[k];persist('d_'+k)}
+async function boot(){
+  loadLocal();
+  let done=false;
+  const timer=setTimeout(()=>{if(!done){done=true;S.mode='local';fixSel();render()}},10000);
+  try{
+    if(!window.claude||!claude.use)throw 0;
+    const d=await claude.use('db');const u=d&&await claude.use('user');
+    if(!d||!u)throw 0;
+    const id=await u.id();if(!id)throw 0;
+    const col=d.collection('data/users/'+id);
+    const prof=await col.doc('profile').get();
+    const cutoff=addDays(today(),-120);
+    let snaps;try{snaps=await col.where('date','>=',cutoff).get()}catch(e){snaps=await col.get()}
+    if(done)return;done=true;clearTimeout(timer);
+    db=d;uid=id;S.mode='cloud';
+    const days={};
+    for(const s of snaps.docs){const x=s.data();if(x&&x.type==='day'&&x.childId&&x.date)days[x.childId+'_'+x.date]=(x.items||[]).map(i=>({...i}))}
+    if(prof.exists){const p=prof.data();S.children=(p.children||[]).map(c=>({...c}));S.custom=(p.custom||[]).map(c=>({...c}));S.days=days}
+    else if(S.children.length){ /* first time signed in: move this device's log into the account */
+      for(const k of Object.keys(S.days))persist('d_'+k);persist('profile');
+    }else S.days=days;
+    fixSel();render();
+  }catch(e){if(!done){done=true;clearTimeout(timer);S.mode='local';fixSel();render()}}
+}
+function fixSel(){if(!S.children.find(c=>c.id===S.sel))S.sel=S.children[0]?.id||null}
+const child=()=>S.children.find(c=>c.id===S.sel);
+function food(id){return FMAP[id]||(()=>{const c=S.custom.find(x=>x.id===id);if(!c)return null;const b=FMAP[c.base];return b?{...b,id:c.id,n:c.n,custom:true,base:c.base}:null})()}
+
+/* ---------- MATHS ---------- */
+function totals(items){const t={grp:{v:0,f:0,g:0,m:0,d:0},x:0,na:0};KEYS.forEach(k=>t[k]=0);for(const it of items){const f=food(it.f);if(!f)continue;const r=it.g/100;KEYS.forEach(k=>t[k]+=f[k]*r);for(const g in f.grp)t.grp[g]+=f.grp[g]*r;if(f.fl.includes('x'))t.x+=f.kj*r/600}return t}
+function allDayItems(cid,date){return dayItems(cid,date)}
+function loggedDays(cid,upto){const out=[];for(let i=0;i<14;i++){const d=addDays(upto,-i);if(dayItems(cid,d).length)out.push(d)}return out}
+function fmt(n,dp){return (dp?Math.round(n*10)/10:Math.round(n)).toLocaleString('en-AU')}
+function fmtS(n){const r=Math.round(n*2)/2;return r===Math.floor(r)?String(r):(Math.floor(r)||'')+'½'}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- RENDER ---------- */
+const V=document.getElementById('view');
+function render(){
+  renderKids();
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false'));
+  if(S.mode==='loading'){V.innerHTML='<p class="status">Loading your log…</p>';return}
+  if(S.tab==='about')return renderAbout();
+  if(S.tab==='kids')return renderKidsTab();
+  const c=child();
+  if(!c){V.innerHTML=`<div class="empty card"><h1>Welcome to Little Plates</h1><p class="sub">Log what your child eats and see, after a week, where their meals could use a boost. Start by adding a child.</p><button class="btn" data-act="addKid">Add a child</button></div>${storageNote()}`;return}
+  const t=targets(c);
+  if(t.m<6){V.innerHTML=`<div class="card empty"><h1>${esc(c.name)} is under 6 months</h1><p class="sub">Australian guidelines recommend breast milk or infant formula only until around 6 months, when babies show signs of being ready for solids. Come back then.</p></div>`;return}
+  if(S.tab==='week')return renderWeek(c,t);
+  renderToday(c,t);
+}
+function renderKids(){const k=document.getElementById('kids');k.innerHTML=S.children.map(c=>`<button class="kid" type="button" data-kid="${esc(c.id)}" aria-pressed="${c.id===S.sel}">${esc(c.name)}</button>`).join('');k.style.display=S.children.length?'flex':'none'}
+function storageNote(){return S.mode==='cloud'?'<p class="status">Saved to your Claude account, so it follows you across devices.</p>':(window.claude?'<p class="status">Saved in this browser only. Open Little Plates in Claude while signed in to keep it across devices.</p>':'<p class="status">Saved in this browser on this device only.</p>')}
+function plateSVG(vals){ /* vals: {v:ratio,...} */
+  const cx=180,cy=150,R=100,parts=GROUPS.map((g,i)=>{const a0=-90+i*72,a1=a0+72,am=(a0+a1)/2;const r=R*Math.sqrt(Math.min(1,Math.max(0,vals[g[0]]||0)));const p=(rr,a)=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)];const arc=(rr)=>{const [x0,y0]=p(rr,a0+1.5),[x1,y1]=p(rr,a1-1.5);return `M${cx},${cy}L${x0.toFixed(1)},${y0.toFixed(1)}A${rr},${rr} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}Z`};const [lx,ly]=p(R+30,am);const anchor=Math.abs(lx-cx)<20?'middle':lx>cx?'start':'end';return `<path d="${arc(R)}" style="fill:var(--${g[0]})" opacity=".16"/>${r>1?`<path d="${arc(r)}" style="fill:var(--${g[0]})"/>`:''}<text x="${lx.toFixed(1)}" y="${(ly+5).toFixed(1)}" text-anchor="${anchor}">${g[1]}</text>`}).join('');
+  return `<svg viewBox="0 0 360 300" role="img" aria-label="Plate showing food groups"><circle cx="${cx}" cy="${cy+4}" r="${R+14}" fill="#000" opacity=".08"/><circle cx="${cx}" cy="${cy}" r="${R+14}" style="fill:var(--card);stroke:var(--line)" stroke-width="2"/>${parts}<circle cx="${cx}" cy="${cy}" r="10" style="fill:var(--card)"/></svg>`;
+}
+function groupRows(t,tot,days){
+  if(!t.G)return GROUPS.map(g=>`<div class="grow"><span>${g[1]}</span><div class="bar"><i style="width:${tot.grp[g[0]]>0?100:0}%;background:var(--${g[0]})"></i></div><span class="num">${tot.grp[g[0]]>0?'tried':'–'}</span></div>`).join('');
+  return GROUPS.map(g=>{const have=tot.grp[g[0]]/(days||1),need=t.G[g[0]];return `<div class="grow"><span>${g[1]}</span><div class="bar"><i style="width:${Math.min(100,have/need*100)}%;background:var(--${g[0]})"></i></div><span class="num">${fmtS(have)} / ${fmtS(need)}</span></div>`}).join('');
+}
+const MEALS=[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['s','Snacks']];
+function renderToday(c,t){
+  const items=dayItems(c.id,S.date),tot=totals(items);
+  const ratios={};GROUPS.forEach(g=>ratios[g[0]]=t.G?tot.grp[g[0]]/t.G[g[0]]:(tot.grp[g[0]]>0?1:0));
+  const isToday=S.date===today();const dl=new Date(S.date+'T12:00:00').toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'short'});
+  const yest=dayItems(c.id,addDays(S.date,-1));
+  const nLogged=loggedDays(c.id,today()).length;
+  V.innerHTML=`<div class="datebar"><button class="icon" data-act="prev" aria-label="Previous day">‹</button><h1>${isToday?'Today':esc(dl)}</h1><button class="icon" data-act="next" aria-label="Next day" ${isToday?'disabled style="opacity:.3"':''}>›</button></div>
+  <p class="sub" style="text-align:center">${isToday?esc(dl)+' · ':''}${esc(c.name)}, ${ageText(t.m)}</p>
+  <div class="card platewrap"><div class="plate">${plateSVG(ratios)}</div><div><h2 style="font-size:17px;margin-bottom:8px">${t.G?'Serves so far':'Food groups tried'}</h2><div class="rows">${groupRows(t,tot,1)}</div><p class="note" style="margin:10px 0 0">${t.G?`Targets for ${esc(t.glabel)}, Australian Dietary Guidelines.`:'Under 12 months: offer iron-rich foods first, then a variety from every group, alongside breast milk or formula.'}</p></div></div>
+  ${MEALS.map(([k,nm])=>{const its=items.map((it,i)=>[it,i]).filter(([it])=>it.meal===k);const yk=yest.filter(it=>it.meal===k);return `<section class="card meal"><header><h2>${nm}</h2>${!its.length&&yk.length?`<button class="mini" data-act="copy" data-meal="${k}">Same as yesterday</button>`:''}</header><ul>${its.map(([it,i])=>{const f=food(it.f);const col=f?Object.keys(f.grp).sort((a,b)=>f.grp[b]-f.grp[a])[0]:null;return `<li><button data-act="edit" data-i="${i}"><span class="dot" style="background:${col&&f.grp[col]>0?`var(--${col})`:'var(--line)'}"></span><span class="nm">${esc(it.n)}</span><span class="amt">${esc(it.a||it.g+' g')}</span></button></li>`}).join('')}</ul><button class="add" data-act="add" data-meal="${k}">+ Add to ${nm.toLowerCase()}</button></section>`}).join('')}
+  <div class="card"><h2 style="font-size:17px">Week check</h2><div class="progress">${Array.from({length:7},(_,i)=>`<i class="${i<nLogged?'on':''}"></i>`).join('')}</div><p class="note" style="margin:0">${nLogged>=7?'You have a week of meals logged. <button class="mini" data-act="tab" data-tab="week">See the week check</button>':`${nLogged} of 7 days logged. The week check unlocks after 7 days.`}</p></div>
+  ${storageNote()}`;
+}
+function renderWeek(c,t){
+  const days=loggedDays(c.id,today()).slice(0,7);
+  const n=days.length;
+  const tot=totals(days.flatMap(d=>dayItems(c.id,d)));
+  const avg={};KEYS.forEach(k=>avg[k]=tot[k]/(n||1));const ag={};GROUPS.forEach(g=>ag[g[0]]=tot.grp[g[0]]/(n||1));
+  const head=`<h1>Week check for ${esc(c.name)}</h1><p class="sub">${ageText(t.m)} · ${n?`average of the last ${n} logged day${n>1?'s':''}`:'no days logged yet'}</p>`;
+  if(n<7){V.innerHTML=`${head}<div class="card"><h2>${7-n} more day${7-n>1?'s':''} to go</h2><div class="progress">${Array.from({length:7},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><p>Kids eat very differently from day to day, so the check waits for 7 days of meals (within the last two weeks) before suggesting changes. Log everything they eat, including milk feeds and snacks, for the best picture.</p><button class="btn" data-act="tab" data-tab="today">Log today’s food</button></div>${n?`<div class="card"><h2 style="font-size:17px;margin-bottom:8px">Early look, daily average so far</h2><div class="rows">${groupRows(t,tot,n)}</div></div>`:''}`;return}
+  /* assess */
+  const res=[];
+  if(t.G)GROUPS.forEach(g=>res.push({k:g[0],name:g[2],short:g[1],word:GWORD[g[0]],have:ag[g[0]],need:t.G[g[0]],unit:'serves',kind:'g'}));
+  NUTS.forEach(([k,nm,u,dp])=>{if(t[k])res.push({k,name:nm,short:nm,word:NNAME[k],have:avg[k],need:t[k],unit:u,dp,kind:'n'})});
+  res.forEach(r=>{r.pct=r.have/r.need;r.st=r.pct>=0.9?'ok':r.pct>=0.7?'warn':'low'});
+  const gaps=res.filter(r=>r.st!=='ok'&&r.k!=='kj').sort((a,b)=>a.pct-b.pct);
+  const energyLow=res.find(r=>r.k==='kj'&&r.pct<0.75);
+  const good=res.filter(r=>r.st==='ok').map(r=>r.word);
+  const naHigh=t.na&&avg.na>t.na;
+  const title=gaps.length?`A bit low on ${listJoin(gaps.slice(0,3).map(g=>g.word))}`:'Looking well balanced';
+  const tag=r=>`<span class="tag t-${r.st}">${r.st==='ok'?'On track':r.st==='warn'?'A bit low':'Low'}</span>`;
+  const row=r=>`<div class="nrow"><span>${esc(r.short)}</span><div><div class="bar"><i style="width:${Math.min(100,r.pct*100)}%;background:${r.kind==='g'?`var(--${r.k})`:`var(--${r.st==='ok'?'ok':r.st==='warn'?'warn':'low'})`}"></i></div><span class="num" style="text-align:left;display:block;margin-top:2px">${r.kind==='g'?fmtS(r.have)+' of '+fmtS(r.need)+' serves':fmt(r.have,r.dp)+' of '+fmt(r.need,r.dp)+' '+r.unit}</span></div>${tag(r)}</div>`;
+  const ratios={};GROUPS.forEach(g=>ratios[g[0]]=t.G?ag[g[0]]/t.G[g[0]]:(ag[g[0]]>0?1:0));
+  const variety=new Set(days.flatMap(d=>dayItems(c.id,d).map(i=>i.f))).size;
+  const macro=avg.kj>0?{p:avg.p*17/avg.kj*100,f:avg.fat*37/avg.kj*100,c:avg.carb*16/avg.kj*100}:null;
+  V.innerHTML=`${head}
+  <div class="card platewrap"><div class="plate">${plateSVG(ratios)}</div><div><h2>${esc(title)}</h2><p style="margin:6px 0 0">${good.length?`On track for ${esc(listJoin(good.slice(0,5)))}. `:''}${variety} different foods this week${variety>=20?', great variety':''}.</p>${t.band==='inf'?'<p class="note">For babies, milk feeds still provide much of their nutrition. Only feeds you log are counted.</p>':''}</div></div>
+  ${(()=>{const seen=new Set();return gaps.slice(0,4).map(g=>gapCard(g,t,seen)).join('')})()}
+  ${energyLow?`<div class="warnbox">Logged energy averages ${fmt(energyLow.have)} kJ a day against an estimated ${fmt(energyLow.need)} kJ. This often just means some food wasn’t logged. If your child seems tired, unwell or isn’t growing as expected, talk to your GP or child health nurse.</div>`:''}
+  ${naHigh?`<div class="warnbox">Sodium averages ${fmt(avg.na)} mg a day, above the upper limit of ${fmt(t.na)} mg for this age. Swap some processed meats, salty snacks and sauces for fresh foods.</div>`:''}
+  ${tot.x/n>=1?`<div class="warnbox">About ${fmtS(tot.x/n)} serves a day of “sometimes” foods (sweets, chips, processed meats, juice). These can crowd out the five food groups.</div>`:''}
+  <div class="card"><h2 style="font-size:17px">Daily averages</h2>${res.map(row).join('')}
+  <details style="margin-top:8px"><summary>More detail</summary><p class="note">Estimated weight ${fmt(t.w,1)} kg${t.wEst?' (typical for age)':''}, height ${fmt(t.h)} cm${t.hEst?' (typical for age)':''}. Energy need is an estimate for a moderately active child. Nutrient targets are Australian NRVs for ${esc(t.label)}${t.band==='inf'?' (adequate intakes, including milk)':''}. Protein target is ${t.band==='inf'?'1.6':t.band==='1-3'?'1.08':t.band==='4-8'?'0.91':'about 0.9'} g per kg body weight.</p>${macro?`<p class="note">Energy from protein ${fmt(macro.p)}%, fat ${fmt(macro.f)}%, carbohydrate ${fmt(macro.c)}%. ${t.m>=48?'Guide for children: fat 20–35%, carbohydrate 45–65%, protein 15–25%.':'Young children need fat for growth and brain development, so there is no fat limit before age 2, and full-cream milk is recommended from 12 months to 2 years.'}</p>`:''}<p class="note">Sodium ${fmt(avg.na)} mg a day${t.na?`, upper limit ${fmt(t.na)} mg`:'. Babies don’t need added salt'}.</p></details></div>
+  <p class="note">General guidance from Australian guidelines, not medical advice. Check with your GP, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p>`;
+}
+function listJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function okForAge(f,m){if(f.fl.includes('h')&&m<12)return false;if(f.fl.includes('c')&&m<60&&/nuts|popcorn/i.test(f.n))return false;return !f.fl.includes('x')&&!f.fl.includes('i')&&f.na<900}
+function bestFoods(k,isGroup,m){
+  return FOODS.filter(f=>okForAge(f,m)).map(f=>{const g=(f.por[Math.floor(f.por.length/2)]||['50 g',50]);const val=isGroup?(f.grp[k]||0)*g[1]/100:f[k]*g[1]/100;const share=isGroup?val:val;return {f,g,val,share}}).filter(x=>x.val>0&&(isGroup?Object.keys(x.f.grp).length===1:true)).sort((a,b)=>b.val-a.val).slice(0,5);
+}
+function gapCard(g,t,seen){
+  const isG=g.kind==='g';const best=bestFoods(g.k,isG,t.m);
+  const ideas=IDEAS.filter(i=>t.m>=i[3]&&i[2].split(' ').includes(g.k)&&!seen.has(i[0])).slice(0,3);ideas.forEach(i=>seen.add(i[0]));
+  const more=fmtS(Math.max(0,g.need-g.have));const short=isG?`${more} more serve${more==='1'||more==='½'?'':'s'} a day`:`about ${fmt(g.need-g.have,g.dp)} ${g.unit} more a day`;
+  return `<section class="card gap" style="border-left-color:var(--${g.st==='low'?'low':'warn'})"><h3>${esc(g.name)}: ${short}</h3><p class="note" style="margin:0">${esc(WHY[g.k]||'')}</p>
+  <p style="margin:10px 0 0;font-weight:800">Foods that help</p><ul>${best.map(b=>`<li>${esc(b.f.n)}, ${esc(b.g[0])} <span class="note">(${isG?fmtS(b.val)+(fmtS(b.val)==='1'||fmtS(b.val)==='½'?' serve':' serves'):fmt(b.val,g.dp)+' '+g.unit})</span></li>`).join('')}</ul>
+  ${ideas.length?`<p style="margin:10px 0 0;font-weight:800">Meal ideas</p>${ideas.map(i=>`<span class="idea"><b>${esc(i[0])}</b><span class="note">${esc(i[1])}</span></span>`).join('')}`:''}</section>`;
+}
+function renderKidsTab(){
+  V.innerHTML=`<h1>Children</h1><p class="sub">Add each child you want to track. Age decides the targets; weight and height make the estimates more accurate.</p>
+  ${S.children.map(c=>{const t=targets(c);return `<div class="card kidcard"><div class="av">${esc((c.name||'?').trim().charAt(0).toUpperCase())}</div><div class="info"><b>${esc(c.name)}</b><div class="note">${ageText(t.m)} · ${c.sex==='m'?'boy':c.sex==='f'?'girl':'sex not set'} · ${fmt(t.w,1)} kg${t.wEst?' (est.)':''}</div></div><button class="mini" data-act="editKid" data-id="${esc(c.id)}">Edit</button></div>`}).join('')}
+  <button class="btn wide" data-act="addKid">Add a child</button>${storageNote()}`;
+}
+function renderAbout(){
+  V.innerHTML=`<h1>About Little Plates</h1>
+  <div class="card"><h2 style="font-size:17px">How it works</h2><p>Log what each child eats at breakfast, lunch, dinner and snacks. Pick a usual amount (like “1 slice” or “½ cup”) or type grams. The plate fills as food groups are covered. After 7 days of meals, the week check compares the average day with Australian targets and suggests foods and meals for any gaps.</p></div>
+  <div class="card"><h2 style="font-size:17px">Where the numbers come from</h2>
+  <p><b>Food group serves:</b> <a href="https://www.eatforhealth.gov.au/food-essentials/how-much-do-we-need-each-day/recommended-number-serves-children-adolescents-and-toddlers" target="_blank" rel="noopener">Australian Dietary Guidelines (NHMRC, 2013)</a>. A revised edition is out for consultation until February 2027.</p>
+  <p><b>Nutrients:</b> <a href="https://www.eatforhealth.gov.au/nutrient-reference-values" target="_blank" rel="noopener">Nutrient Reference Values for Australia and New Zealand</a> (RDI or adequate intake for the age group). Energy uses the NRV equations with weight and height.</p>
+  <p><b>Food values:</b> typical values per 100 g rounded from the <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">Australian Food Composition Database (FSANZ)</a>. Brands and recipes vary.</p>
+  <p><b>Estimated weight and height:</b> WHO growth standard medians to age 2 and CDC medians after, as used on Australian growth charts.</p></div>
+  <div class="card"><h2 style="font-size:17px">Safety reminders</h2><ul style="margin:0;padding-left:20px"><li>No honey before 12 months.</li><li>No whole nuts, popcorn or hard raw pieces before 5 years; quarter grapes and cherry tomatoes.</li><li>Cow’s milk as a main drink from 12 months; full cream until 2 years.</li><li>Offer common allergy foods, including smooth peanut butter and egg, in the first year (ASCIA advice).</li></ul></div>
+  <div class="card"><p style="margin:0">This app gives general guidance, not medical advice. Talk to your GP, child health nurse or an Accredited Practising Dietitian about your child’s needs, allergies or growth.</p></div>
+  ${storageNote()}<p class="status">Version 1</p>`;
+}
+
+/* ---------- SHEETS ---------- */
+const sheet=document.getElementById('sheet'),sbg=document.getElementById('sheetBg'),SB=document.getElementById('sheetBody');
+let lastFocus=null;
+function openSheet(html,label){lastFocus=document.activeElement;SB.innerHTML=html;sheet.setAttribute('aria-label',label||'Details');sheet.classList.add('open');sbg.classList.add('open');sheet.scrollTop=0}
+function closeSheet(){sheet.classList.remove('open');sbg.classList.remove('open');SB.innerHTML='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
+sbg.addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
+let toastT;function toastMsg(m){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;font-weight:700;max-width:90vw;text-align:center';document.body.appendChild(el)}el.textContent=m;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',2600)}
+
+/* Kid editor */
+function kidSheet(c){
+  const isNew=!c;c=c||{name:'',dob:'',sex:'',height:'',weight:''};
+  openSheet(`<h2>${isNew?'Add a child':'Edit '+esc(c.name)}</h2>
+  <form id="kidForm"><label class="lbl" for="kn">Name or nickname</label><input class="field" id="kn" required maxlength="30" value="${esc(c.name)}" autocomplete="off">
+  <label class="lbl" for="kd">Date of birth</label><input class="field" id="kd" type="date" required value="${esc(c.dob)}" max="${today()}">
+  <span class="lbl">Sex <span class="note">(changes targets from age 4)</span></span><div class="chips" id="ks">${[['f','Girl'],['m','Boy'],['','Prefer not to say']].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${(c.sex||'')===v}">${l}</button>`).join('')}</div>
+  <div class="cols2"><div><label class="lbl" for="kh">Height (cm)</label><input class="field" id="kh" type="number" inputmode="decimal" min="40" max="190" step="0.1" value="${esc(c.height)}" placeholder="optional"></div><div><label class="lbl" for="kw">Weight (kg)</label><input class="field" id="kw" type="number" inputmode="decimal" min="3" max="120" step="0.1" value="${esc(c.weight)}" placeholder="optional"></div></div>
+  <p class="note" id="kest"></p>
+  <button class="btn wide" type="submit" style="margin-top:6px">${isNew?'Add child':'Save'}</button></form>
+  ${isNew?'':`<div id="delZone" style="margin-top:16px"><button class="btn ghost wide" type="button" id="delKid">Remove ${esc(c.name)}</button></div>`}`,'Child details');
+  let sex=c.sex||'';
+  const est=()=>{const d=document.getElementById('kd').value;if(!d){document.getElementById('kest').textContent='Leave height or weight blank and we will use a typical value for their age.';return}const tt=targets({dob:d,sex,height:document.getElementById('kh').value,weight:document.getElementById('kw').value});document.getElementById('kest').textContent=tt.m<0?'Check the date of birth.':`${ageText(tt.m)} old. Typical for this age: about ${fmt(median(tt.m,sex==='f'?2:1),1)} kg and ${fmt(median(tt.m,sex==='f'?4:3))} cm.`};
+  est();['kd','kh','kw'].forEach(id=>document.getElementById(id).addEventListener('input',est));
+  document.getElementById('ks').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sex=b.dataset.v;document.querySelectorAll('#ks .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));est()});
+  document.getElementById('kidForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('kn').value.trim(),dob=document.getElementById('kd').value;if(!name||!dob)return;const rec={id:c.id||('k'+Date.now().toString(36)),name,dob,sex,height:document.getElementById('kh').value,weight:document.getElementById('kw').value};if(isNew){S.children.push(rec);S.sel=rec.id;S.tab='today'}else S.children=S.children.map(x=>x.id===rec.id?rec:x);persist('profile');closeSheet();render();toastMsg(isNew?name+' added':'Saved')});
+  if(!isNew)document.getElementById('delKid').addEventListener('click',()=>{document.getElementById('delZone').innerHTML=`<p>Remove ${esc(c.name)} and all their logged meals? This can’t be undone.</p><div class="cols2"><button class="btn ghost" type="button" id="noDel">Keep</button><button class="btn danger" type="button" id="yesDel">Remove</button></div>`;document.getElementById('noDel').onclick=closeSheet;document.getElementById('yesDel').onclick=()=>{S.children=S.children.filter(x=>x.id!==c.id);for(const k of Object.keys(S.days))if(k.startsWith(c.id+'_')){delete S.days[k];persist('d_'+k)}persist('profile');fixSel();closeSheet();render()}});
+  if(isNew)setTimeout(()=>document.getElementById('kn').focus(),50);
+}
+
+/* Food search */
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9½¼ ]/g,' ').replace(/\s+/g,' ').trim()}
+function recents(meal){
+  const map={};const cid=S.sel;
+  Object.keys(S.days).forEach(k=>{const own=k.startsWith(cid+'_');for(const it of S.days[k]){if(!food(it.f))continue;const key=it.f+'|'+it.g;const r=map[key]||(map[key]={it,n:0,last:'',meal:0});r.n+=own?2:1;if(it.meal===meal)r.meal++;const d=k.slice(k.lastIndexOf('_')+1);if(d>r.last)r.last=d}});
+  return Object.values(map).sort((a,b)=>(b.meal*3+b.n)-(a.meal*3+a.n)||b.last.localeCompare(a.last));
+}
+function allFoods(){return FOODS.concat(S.custom.map(c=>food(c.id)).filter(Boolean))}
+function search(q,meal){
+  q=norm(q);if(!q)return [];const words=q.split(' ');const used={};recents(meal).forEach(r=>used[r.it.f]=(used[r.it.f]||0)+r.n);
+  return allFoods().map(f=>{const n=norm(f.n),al=f.al;let s=0;for(const w of words){if(n.startsWith(w))s+=6;else if((' '+n).includes(' '+w))s+=4;else if(n.includes(w))s+=2;else if(al.split(',').some(a=>a.trim().startsWith(w)))s+=3;else if(al.includes(w))s+=1;else return null}if(f.custom)s+=2;s+=Math.min(4,used[f.id]||0);if(f.fl.includes('i'))s-=1;return {f,s}}).filter(Boolean).sort((a,b)=>b.s-a.s||a.f.n.length-b.f.n.length).slice(0,10).map(x=>x.f);
+}
+function hl(name,q){const ws=norm(q).split(' ').filter(Boolean);let out=esc(name);ws.forEach(w=>{const re=new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');out=out.replace(re,'<mark>$1</mark>')});return out}
+function addSheet(meal){
+  const nm=MEALS.find(m=>m[0]===meal)[1];
+  openSheet(`<h2>Add to ${nm.toLowerCase()}</h2><input class="search" id="q" type="search" placeholder="Start typing a food, e.g. banana" autocomplete="off" autocapitalize="none" enterkeyhint="search" aria-label="Search foods"><ul class="sugs" id="sugs"></ul>`,'Add food');
+  const q=document.getElementById('q'),ul=document.getElementById('sugs');
+  const draw=()=>{const v=q.value;const m=targets(child()).m;
+    if(!v.trim()){const r=recents(meal).slice(0,8);ul.innerHTML=(r.length?`<li class="lbl" style="margin-top:4px">Used before (tap to add)</li>`+r.map((x,i)=>`<li><button data-rec="${i}"><span class="nm">${esc(x.it.n)}</span><span class="hint">${esc(x.it.a||x.it.g+' g')}</span></button></li>`).join(''):'')+`<li class="lbl">Popular foods</li>`+popular(m).map(f=>`<li><button data-f="${esc(f.id)}"><span class="dot" style="background:var(--${Object.keys(f.grp)[0]||'line'})"></span><span class="nm">${esc(f.n)}</span></button></li>`).join('');ul._rec=r;return}
+    const res=search(v,meal);ul.innerHTML=res.map(f=>`<li><button data-f="${esc(f.id)}"><span class="dot" style="background:${Object.keys(f.grp).length&&Math.max(...Object.values(f.grp))>0?`var(--${Object.keys(f.grp).sort((a,b)=>f.grp[b]-f.grp[a])[0]})`:'var(--line)'}"></span><span class="nm">${hl(f.n,v)}</span>${f.custom?'<span class="hint">my food</span>':f.fl.includes('h')&&m<12?'<span class="hint">not before 12 mo</span>':''}</button></li>`).join('')+`<li><button data-custom="1"><span class="nm">Can’t find it? Add “${esc(v.trim())}” as my own food</span></button></li>`};
+  q.addEventListener('input',draw);
+  ul.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.rec!=null){const r=ul._rec[+b.dataset.rec].it;addItem(meal,{f:r.f,n:r.n,g:r.g,a:r.a});closeSheet();toastMsg('Added '+r.n);return}
+    if(b.dataset.f)return amountSheet(meal,food(b.dataset.f));
+    if(b.dataset.custom)return customSheet(meal,q.value.trim());
+  });
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=ul.querySelector('button');if(b){e.preventDefault();b.click()}}});
+  draw();setTimeout(()=>q.focus(),60);
+}
+function popular(m){const ids=m<12?['baby-rice-cereal-iron-fortified-made-up','banana','pumpkin-cooked','beef-mince-cooked','yoghurt-plain','egg-boiled-or-poached','avocado','breast-milk','infant-formula-made-up','wheat-biscuit-cereal']:['wheat-biscuit-cereal','banana','apple','milk-full-cream','wholemeal-bread','cheese-cheddar','yoghurt-flavoured','pasta-cooked','chicken-breast-cooked','broccoli-cooked','carrot-cooked','egg-boiled-or-poached'];return ids.map(i=>FMAP[i]).filter(Boolean)}
+function amountSheet(meal,f,editIdx){
+  const items=dayItems(S.sel,S.date);const cur=editIdx!=null?items[editIdx]:null;
+  let base=cur?cur.g:(f.por[Math.min(1,f.por.length-1)]||['',50])[1],label=cur?cur.a:(f.por[Math.min(1,f.por.length-1)]||[''])[0],qty=1;
+  if(cur&&cur.a){const m=cur.a.match(/^(\d+(?:\.\d+)?|½|1½) × (.+)$/);if(m){qty=m[1]==='½'?0.5:m[1]==='1½'?1.5:+m[1];label=m[2];base=cur.g/qty}}
+  const m=targets(child()).m;
+  openSheet(`<h2>${esc(f.n)}</h2>${f.fl.includes('h')&&m<12?'<div class="warnbox">Honey isn’t recommended before 12 months.</div>':''}${f.fl.includes('c')&&m<60?'<div class="warnbox">Choking risk under 5: serve soft, grated, cooked or cut small. No whole nuts.</div>':''}
+  ${f.por.length?`<span class="lbl">Usual amount</span><div class="chips" id="por">${f.por.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${p[0]===label}">${esc(p[0])}</button>`).join('')}</div>`:''}
+  <span class="lbl">How many</span><div class="chips" id="qty">${[0.5,1,1.5,2,3].map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${v===qty}">${v===0.5?'½':v===1.5?'1½':v}</button>`).join('')}</div>
+  <label class="lbl" for="gr">Or grams (or ml)</label><div class="gramsrow"><input class="field" id="gr" type="number" inputmode="decimal" min="1" max="2000" step="1"><span>g</span></div>
+  <div class="preview" id="pv"></div>
+  <button class="btn wide" id="save">${cur?'Save':'Add to '+MEALS.find(x=>x[0]===meal)[1].toLowerCase()}</button>
+  ${cur?'<button class="btn ghost wide" id="del" style="margin-top:8px">Remove from log</button>':''}`,'Choose amount');
+  const gr=document.getElementById('gr');let manual=false;
+  const grams=()=>manual?(+gr.value||0):Math.round(base*qty);
+  const upd=()=>{if(!manual)gr.value=grams();const g=grams(),r=g/100;const parts=[];for(const k in f.grp)if(f.grp[k]>0)parts.push(`${fmtS(f.grp[k]*r)} serve ${GNAME[k].toLowerCase()}`);document.getElementById('pv').innerHTML=`<b>${g} g</b>${parts.length?' ≈ '+esc(parts.join(', ')):''}<br><span class="note">${fmt(f.kj*r)} kJ · ${fmt(f.p*r,1)} g protein · ${fmt(f.fe*r,1)} mg iron · ${fmt(f.ca*r)} mg calcium</span>`};
+  const por=document.getElementById('por');if(por)por.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=f.por[+b.dataset.i];base=p[1];label=p[0];manual=false;por.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+  document.getElementById('qty').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;qty=+b.dataset.v;manual=false;document.querySelectorAll('#qty .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+  gr.addEventListener('input',()=>{manual=true;label='';if(por)por.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));upd()});
+  document.getElementById('save').addEventListener('click',()=>{const g=grams();if(!(g>0)){gr.focus();return}const a=manual||!label?g+' g':(qty===1?label:(qty===0.5?'½':qty===1.5?'1½':qty)+' × '+label);
+    if(cur){const its=items.slice();its[editIdx]={...cur,g,a};setDay(S.sel,S.date,its)}else addItem(meal,{f:f.id,n:f.n,g,a});closeSheet();render();if(!cur)toastMsg('Added '+f.n)});
+  if(cur)document.getElementById('del').addEventListener('click',()=>{const its=items.slice();its.splice(editIdx,1);setDay(S.sel,S.date,its);closeSheet();render()});
+  upd();
+}
+function addItem(meal,o){const its=dayItems(S.sel,S.date).slice();its.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),meal,...o,t:Date.now()});setDay(S.sel,S.date,its);render()}
+function customSheet(meal,name){
+  openSheet(`<h2>Add my own food</h2><label class="lbl" for="cn">Name</label><input class="field" id="cn" maxlength="40" value="${esc(name)}">
+  <label class="lbl" for="cq">Most like which food? <span class="note">We use its nutrition and serve sizes.</span></label><input class="search" id="cq" type="search" placeholder="e.g. yoghurt, wrap, casserole" autocomplete="off"><ul class="sugs" id="cs"></ul>`,'Add my own food');
+  const cq=document.getElementById('cq'),cs=document.getElementById('cs');
+  const draw=()=>{const r=search(cq.value,meal).filter(f=>!f.custom).slice(0,6);cs.innerHTML=r.map(f=>`<li><button data-f="${esc(f.id)}"><span class="nm">${hl(f.n,cq.value)}</span><span class="hint">choose</span></button></li>`).join('')};
+  cq.addEventListener('input',draw);
+  cs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=document.getElementById('cn').value.trim();if(!n){document.getElementById('cn').focus();return}const c={id:'c'+Date.now().toString(36),n,base:b.dataset.f};S.custom.push(c);persist('profile');amountSheet(meal,food(c.id))});
+  setTimeout(()=>cq.focus(),60);
+}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.kid){S.sel=b.dataset.kid;saveLocal();render();return}
+  if(b.id==='addKidTop')return kidSheet();
+  if(b.dataset.tab&&b.closest('nav.tabs,main')){S.tab=b.dataset.tab;render();window.scrollTo(0,0);return}
+  const a=b.dataset.act;if(!a)return;
+  if(S.mode==='loading')return;
+  if(a==='addKid')return kidSheet();
+  if(a==='editKid')return kidSheet(S.children.find(c=>c.id===b.dataset.id));
+  if(a==='prev'){S.date=addDays(S.date,-1);render();return}
+  if(a==='next'){if(S.date<today())S.date=addDays(S.date,1);render();return}
+  if(a==='add')return addSheet(b.dataset.meal);
+  if(a==='edit'){const it=dayItems(S.sel,S.date)[+b.dataset.i];const f=it&&food(it.f);if(f)amountSheet(it.meal,f,+b.dataset.i);return}
+  if(a==='copy'){const y=dayItems(S.sel,addDays(S.date,-1)).filter(i=>i.meal===b.dataset.meal);const its=dayItems(S.sel,S.date).concat(y.map(i=>({...i,id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()})));setDay(S.sel,S.date,its);render();toastMsg('Copied from yesterday');return}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.date>today())S.date=today()});
+render();boot();
+}
+</script>
+</body>
+</html>
